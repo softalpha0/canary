@@ -6,7 +6,7 @@
 
 ![Canary cover](docs/cover.png)
 
-▶ **Demo video:** _link added after recording (M7)_ · **Run the app:** [below](#run-it-locally) · **Project page:** _build.qorechain.io (owner adds the link)_
+**Live app:** https://canary-ashen.vercel.app · ▶ **Demo video:** _link added after recording (M7)_ · **Run it locally:** [below](#run-it-locally)
 
 ## What it does
 
@@ -82,7 +82,7 @@ Details: [`docs/plan/02_ARCHITECTURE.md`](docs/plan/02_ARCHITECTURE.md). Threats
 
 ## Try it
 
-Contracts are live on QoreChain testnet (chain 9800):
+**Live app: https://canary-ashen.vercel.app** (QoreChain testnet). Contracts on chain 9800:
 
 | Contract | Address |
 |---|---|

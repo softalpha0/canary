@@ -31,6 +31,7 @@ Solidity 0.8.24 + Foundry (107 tests, 7 invariants at 256 runs x depth 50, 100% 
 **Links**
 
 - Repository: `https://github.com/softalpha0/canary`
+- Demo (live app): `https://canary-ashen.vercel.app`
 - ☐ Demo video: _(after recording, 1 Dec)_
 - Cover image: upload `docs/cover.png` (1200×675)
 
