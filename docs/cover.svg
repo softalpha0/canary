@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+  <defs>
+    <radialGradient id="glow" cx="0.72" cy="0.48" r="0.55">
+      <stop offset="0" stop-color="#F5C518" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#0e0f12" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="lattice" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M0 24 L24 0 L48 24 L24 48 Z" fill="none" stroke="#2a2d35" stroke-width="1"/>
+      <circle cx="24" cy="0" r="2" fill="#2f333c"/>
+      <circle cx="0" cy="24" r="2" fill="#2f333c"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="675" fill="#0e0f12"/>
+  <rect width="1200" height="675" fill="url(#lattice)" opacity="0.9"/>
+  <rect width="1200" height="675" fill="url(#glow)"/>
+
+  <!-- circuit perch -->
+  <g stroke="#3ecf6e" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.9">
+    <path d="M670 470 H760 L790 440 H960 L990 470 H1120"/>
+    <path d="M710 470 V540 H680"/>
+    <path d="M1030 470 V520 H1090"/>
+  </g>
+  <g fill="#3ecf6e">
+    <circle cx="670" cy="470" r="9"/><circle cx="680" cy="540" r="9"/>
+    <circle cx="1120" cy="470" r="9"/><circle cx="1090" cy="520" r="9"/>
+  </g>
+
+  <!-- stylised canary -->
+  <g transform="translate(870 330)">
+    <path d="M-110 70 Q-150 40 -175 75 Q-140 70 -125 100 Z" fill="#d9a90c"/>
+    <ellipse cx="0" cy="40" rx="120" ry="95" fill="#F5C518"/>
+    <path d="M-40 20 Q10 -10 60 30 Q20 70 -40 60 Z" fill="#e0b20f"/>
+    <circle cx="70" cy="-55" r="68" fill="#F5C518"/>
+    <path d="M128 -60 L175 -45 L128 -28 Z" fill="#ff8a1f"/>
+    <circle cx="92" cy="-68" r="11" fill="#0e0f12"/>
+    <circle cx="96" cy="-72" r="4" fill="#ffffff"/>
+    <path d="M-20 128 V140 M30 130 V140" stroke="#ff8a1f" stroke-width="7" stroke-linecap="round"/>
+  </g>
+
+  <!-- text -->
+  <text x="80" y="250" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="128" font-weight="800" fill="#F5C518">Canary</text>
+  <text x="84" y="330" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="40" font-weight="600" fill="#e8e8ea">If ECDSA dies, you'll know</text>
+  <text x="84" y="382" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="40" font-weight="600" fill="#e8e8ea">— and get paid.</text>
+  <text x="84" y="470" font-family="Consolas, Menlo, monospace" font-size="24" fill="#9a9ca3">hash_to_curve → a key nobody owns</text>
+  <text x="84" y="508" font-family="Consolas, Menlo, monospace" font-size="24" fill="#9a9ca3">claims signed with ML-DSA-87 · pqcVerify</text>
+  <rect x="84" y="560" width="300" height="46" rx="23" fill="none" stroke="#3ecf6e" stroke-width="2"/>
+  <text x="234" y="591" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#3ecf6e">POST-QUANTUM dAPP</text>
+</svg>
