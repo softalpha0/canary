@@ -10,8 +10,16 @@ import { fmtBps } from "../lib/format";
 /** Admin can pause new cover and set the premium rate, nothing else; both ML-DSA signed (plan 06 /admin). */
 export function Admin() {
   const { address } = useAccount();
-  if (pools.length === 0) return <Notice tone="warn">Canary's contracts aren't deployed yet.</Notice>;
-  if (!address) return <Notice>Connect the admin's EVM wallet.</Notice>;
+  if (pools.length === 0 || !address) {
+    return (
+      <div className="space-y-6">
+        <h1 className="text-3xl font-bold">Admin</h1>
+        <Notice tone={pools.length === 0 ? "warn" : "muted"}>
+          {pools.length === 0 ? "Canary's contracts aren't deployed yet." : "Connect the admin's EVM wallet."}
+        </Notice>
+      </div>
+    );
+  }
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-bold">Admin</h1>

@@ -22,8 +22,16 @@ export function Policies() {
   const { address } = useAccount();
   const { data, isLoading, error } = useMyPolicies(address);
 
-  if (!isDeployed) return <Notice tone="warn">Canary's contracts aren't deployed yet.</Notice>;
-  if (!address) return <Notice>Connect your EVM wallet to see your cover.</Notice>;
+  if (!isDeployed || !address) {
+    return (
+      <div className="space-y-6">
+        <h1 className="text-3xl font-bold">My cover</h1>
+        <Notice tone={isDeployed ? "muted" : "warn"}>
+          {isDeployed ? "Connect your EVM wallet to see your cover." : "Canary's contracts aren't deployed yet."}
+        </Notice>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
