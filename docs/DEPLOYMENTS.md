@@ -121,3 +121,22 @@ The E2E run killed the test canary, and a dead canary stays dead, so plan M7's f
 Deployer windows: unscoped `E0AC523BE240CE95A5E6FDF07B99B1DC6E1471F6AAB1F9BA9EBA855A68F1EC6E` (10925789), scoped to the new targets `4201EAFCBDA085F522FDF15DE1A49BA3F57BA9165AE4153309AA84B9018A2075` (10925904). `verify:bytecode` ALL MATCH; `canary:verify` ALL PASS against the new registry.
 
 Retired: registry `0x0400974934838d526De9390B68BfaB0a96E86A6E` (test canary dead, E2E) and test pool `0x47ad5572c33f8Ba9AEEb740Ca2Fbd3f6662dcDbE`.
+
+## Demo video takes (2026-11-28, `pnpm --filter scripts dev:record-demo`)
+
+The video is recorded by Playwright driving the app (installed Chrome) with on-screen captions; every step is a real testnet tx. Each take kills the test canary, so each needs a fresh test registry + pool (`deploy:test-fresh`).
+
+| Take | Test registry / pool | Txs | Result |
+|---|---|---|---|
+| 1 | `0xC32709AF…d6c6` / `0xB2274bf9…2CEA6` | cover `0x1a8357475d887098a1b4fd02006ab8713045e0fc51128def5de127d3c1cafa44`, claim `0xc2b347dae3009d8fd0550ea52e3bf1301c7e27632d0d2cac93669d74711a8ecf` | 3:00.2, over the limit; discarded |
+| 2 (final, 2:20) | `0x17d7ac41…cd69` / `0x8B55E082…43CD` (log `spike-logs/m7-deploy-test-fresh-2.log`) | cover `0xff2e68eaff4fb7e2afd65accbdbce05fe455906725a63b9f98adc04e643f9723`, kill `0x14a6d9c480afa91c4f58a2f92e66d5805e2a2260b54a56afe6cb8366c791039a` (block 10928290), **ML-DSA-signed claim** `0xf9af9b20412f67b3d54cacfbaa58928175e8bb7a91fc931cc78f4621a7999dfa` | used |
+
+### Current test registry + pool (after the video; log `spike-logs/m7-deploy-test-fresh-3.log`)
+
+| Contract | Address | Tx | Block |
+|---|---|---|---|
+| CanaryRegistry (current) | `0xF5d47af38EC663f20bF8aefa45399384643C9289` | `0x6cfbe0a522a437cbb57d767c59a5318fabf38f99b6cc09e53c6df189d0f54d1f` | 10937700 |
+| CoverPool #1 (test, current) | `0xd634CD25e61E34c05625352ADB71ac140DcEC3C0` | `0xa50b0f520b483a830e8d3a14b853cda84d97701c4eedb731f8773c818dd8622a` | 10937702 |
+| deployer deposit 8 QOR | | `0x7930250b6a46fef17dcb6d241f7c391965206206573083607e95833a57e85205` | 10937746 |
+
+Bytecode MATCH for both. The real pool `0xaFd25538…e608` is unchanged throughout.

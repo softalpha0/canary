@@ -86,9 +86,9 @@ Details: [`docs/plan/02_ARCHITECTURE.md`](docs/plan/02_ARCHITECTURE.md). Threats
 
 | Contract | Address |
 |---|---|
-| CanaryRegistry | `0xC32709AF37eF038B1e9Ff7CcEe2c6Dc6afadd6c6` (current; the real pool reads the original `0x0400…6A6E`) |
+| CanaryRegistry | `0xF5d47af38EC663f20bF8aefa45399384643C9289` (current; the real pool reads the original `0x0400…6A6E`) |
 | CoverPool #0 (real canary) | `0xaFd25538E37dF8dC919e0c89D8EF48123295e608` |
-| CoverPool #1 (test canary) | `0xB2274bf96405CEde8B692C10f907aC1412B2CEA6` (fresh; the first test canary was killed in the E2E run) |
+| CoverPool #1 (test canary) | `0xd634CD25e61E34c05625352ADB71ac140DcEC3C0` (fresh; earlier test canaries were killed in the E2E run and the video) |
 
 Setup in five steps (the app's `/setup` page checks each one live):
 

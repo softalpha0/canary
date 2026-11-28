@@ -102,41 +102,42 @@ console.log("recording…");
 await page.goto(BASE);
 await page.getByText("ALIVE").first().waitFor({ timeout: 30_000 });
 await caption(page, "Bitcoin and Ethereum keys break on Q-Day. Nobody knows when. Canary is the tripwire — and the cover.");
-await sleep(7000);
+await sleep(6000);
 await page.getByRole("button", { name: "Connect wallet" }).click();
 await caption(page, "Two canaries on QoreChain testnet: the real one, and a TEST one whose key we hold for the demo.");
-await sleep(6000);
+await sleep(5000);
 
 // 2 — verify the real canary
 await page.getByRole("link", { name: "Verify this canary" }).first().click();
 await caption(page, "The real canary's public key is hash_to_curve(phrase), RFC 9380. Nobody ever knew its private key.");
-await sleep(4000);
+await sleep(3000);
 await page.getByRole("button", { name: "Re-derive in my browser" }).scrollIntoViewIfNeeded();
 await sleep(1500);
 await page.getByRole("button", { name: "Re-derive in my browser" }).click();
 await page.getByText("MATCH").first().waitFor();
 await caption(page, "Re-derived in the browser: same address as on-chain. Only a quantum computer could sign for it.");
-await sleep(6000);
+await sleep(5000);
 
 // 3 — buy cover on the test pool
 await nav("Test pool");
 await caption(page, "LPs deposit QOR and earn premiums. Buyers get cover. Every account has a registered ML-DSA-87 key.");
-await sleep(4000);
+await sleep(3000);
 const cover = page.locator("section").filter({ hasText: "Buy cover" }).last();
 await cover.scrollIntoViewIfNeeded();
 await cover.locator("input").nth(0).fill("1");
 await cover.locator("input").nth(1).fill("30");
-await sleep(2500);
+await sleep(2000);
 await cover.getByRole("button", { name: "Buy cover" }).click();
 await cover.getByText("Done.").waitFor({ timeout: 90_000 });
 await caption(page, "Bought 1 QOR of cover for 30 minutes — a real transaction on QoreChain testnet.");
-await sleep(5000);
+await sleep(4000);
 
-// 4 — setup: key + scoped window
+const kill = values.rehearse ? Promise.resolve({ stdout: "" }) : run("pnpm demo:kill", { cwd: REPO_ROOT, maxBuffer: 1 << 20 });
+// 4 — setup: key + scoped window (the kill starts now, so its run time overlaps this shot)
 await nav("Setup");
 await caption(page, "Every transaction runs inside a scoped EVM window: only Canary's three contracts are allowed.");
 await page.getByText("5. Scoped EVM window").scrollIntoViewIfNeeded();
-await sleep(7000);
+await sleep(6000);
 
 if (values.rehearse) {
   await context.close();
@@ -149,21 +150,19 @@ if (values.rehearse) {
 await nav("Home");
 await caption(page, "This is the TEST canary. We hold its key, so we can kill it on camera. Watch the app.");
 await term(page, ["PS canary> pnpm demo:kill"]);
-await sleep(3000);
-const kill = run("pnpm demo:kill", { cwd: REPO_ROOT, maxBuffer: 1 << 20 });
 const t0 = Date.now();
 const killOut = await kill;
 await term(page, ["PS canary> pnpm demo:kill", ...trim(killOut.stdout).slice(-4)]);
 await page.getByText("DEAD: TEST canary").waitFor({ timeout: 60_000 });
 console.log(`  banner ${((Date.now() - t0) / 1000).toFixed(1)} s after the kill started`);
 await caption(page, "ECDSA signature proven on-chain → the app turns red by itself. Claims are open.");
-await sleep(6000);
+await sleep(5000);
 await term(page, []);
 
 // 6 — PQ-signed claim
 await page.getByRole("link", { name: "Claim my cover" }).click();
 await caption(page, "ECDSA is now broken, so Canary doesn't trust it. The claim needs my post-quantum signature.");
-await sleep(4000);
+await sleep(3000);
 await page.getByRole("button", { name: /^Claim / }).first().click();
 const dialog = page.getByRole("dialog");
 await dialog.waitFor();
@@ -171,29 +170,28 @@ const cmd = (await dialog.locator("code").innerText()).replace(/\s+/g, " ");
 const digest = cmd.match(/--digest (0x[0-9a-f]{64})/)![1] as Hex;
 await caption(page, "The app shows the exact command. The Canary CLI signs the digest with ML-DSA-87 (FIPS 204).");
 await term(page, [`PS canary> ${cmd}`]);
-await sleep(5000);
+await sleep(4000);
 const sig = await pqSignDigest("buyer1", digest);
 await term(page, [`PS canary> ${cmd}`, "Signed as buyer1; verified locally and by pqcVerify. 4627 bytes:", `${sig.slice(0, 96)}…`]);
-await sleep(3000);
+await sleep(2500);
 await dialog.locator("#pq-sig").fill(sig);
 await caption(page, "Pasted: 4,627 bytes. The app checks it with pqcVerify first; the contract checks it again on-chain.");
-await sleep(4000);
+await sleep(3500);
 await term(page, []);
 await dialog.getByRole("button", { name: /Verify and send/ }).click();
 await dialog.getByText("Done.").waitFor({ timeout: 90_000 });
 await caption(page, "Paid — authorised by an ML-DSA-87 signature, verified on-chain by pqcVerify.");
-await sleep(6000);
+await sleep(5000);
 await dialog.getByRole("button", { name: "Close" }).click();
 await page.getByText("Paid").first().waitFor({ timeout: 30_000 });
-await sleep(3000);
+await sleep(2000);
 
 // 7 — the real canary can't be faked
 await caption(page, "And the real canary can't be faked: a forged break proof is refused.");
 await term(page, ["PS canary> pnpm demo:try-real"]);
-await sleep(2000);
 const tr = await run("pnpm demo:try-real", { cwd: REPO_ROOT, maxBuffer: 1 << 20 });
 await term(page, ["PS canary> pnpm demo:try-real", ...trim(tr.stdout)]);
-await sleep(7000);
+await sleep(6000);
 await term(page, []);
 
 // 8 — README requirements
@@ -202,7 +200,7 @@ await page.waitForLoadState("domcontentloaded");
 await sleep(2000);
 await page.evaluate(`(document.getElementById("user-content-category-requirements") || {}).scrollIntoView ? document.getElementById("user-content-category-requirements").scrollIntoView() : window.scrollTo(0, 2600)`);
 await caption(page, "Scoped EVM windows · pqcVerify · two-stage QCAI audit · 107 Foundry tests. Canary.");
-await sleep(8000);
+await sleep(7000);
 
 await context.close();
 await browser.close();
