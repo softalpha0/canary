@@ -69,3 +69,10 @@ None changes behaviour the plan defines. They make failures explicit:
 - **Generated files are committed** (`app/src/generated/`: ABIs, deployment, canary, demo accounts; public data only) so the app builds on hosts without Foundry. `pnpm --filter app sync` refreshes them; `prebuild` runs it.
 - **Local UI rig** (`scripts/dev/local-chain.ts`, `pnpm --filter app dev:local`): deploys the real contracts to anvil with the precompile mocks etched at 0x…0a01/0a02. Used on 2026-11-28 to click through buy cover → kill → banner (< 5 s) → signed claim → paid, deposit → signed request, and the refusal paths (short signature, wrong signature, expired deadline). Not testnet evidence: M3's screenshots still need the testnet deploy and MetaMask (D-008).
 - Bundle is ~3.3 MB (700 kB gzip), mostly `@qorechain/sdk`. Acceptable for the demo; code-splitting is a polish item.
+
+## D-012 — New demo accounts (M0 accounts' keys lost) · 2026-11-28
+
+- M0–M2 ran in a cloud sandbox (`/home/user/canary`). Its `.env` (the 4 mnemonics and the test canary key) was never committed, by design, and the sandbox is gone. Nothing had been deployed with those accounts.
+- Owner chose to start fresh on their own machine: `pnpm accounts create` + `pnpm canary:gen-test` (secrets written to the local `.env` only, never printed), one faucet claim (100 QOR) into the new deployer under the owner's usual faucet sign-in, then key registration with proof and hybrid-signed funding. All txs in `DEPLOYMENTS.md`.
+- The M0 spike evidence (S1–S5) is unaffected: those txs are on chain and recorded in `SPIKES.md`. The old addresses are kept in `DEPLOYMENTS.md` as retired.
+- Lesson: the owner keeps an offline backup of `.env` (password manager), since losing it loses the accounts.

@@ -4,12 +4,40 @@ Testnet only: qorechain-diana, EVM chain 9800. Addresses, tx hashes, block numbe
 
 ## Demo accounts (eth_secp256k1, coin type 60)
 
+Current accounts, created 2026-11-28 (see `DECISIONS.md` D-012). All four hold a registered, possession-proven ML-DSA-87 key.
+
 | Name | qor1 | 0x |
 |---|---|---|
-| deployer (admin) | `qor1l69nm6wn5s999z4t0wtxum3xm58x3z4wghxvu9` | `0xfE8b3De9D3A40a528aaB7B966e6e26DD0e688aae` |
+| deployer (admin) | `qor1885f205uag99tre7u0zdmr3m7ny0veg44r84qw` | `0x39e8953E9cEA0A558f3Ee3C4dD8e3BF4C8F66515` |
+| lp1 | `qor1gxz8l449kqnrm8wene9c6xe5hdw3uatdqr0djr` | `0x41847FD6a5b0263d9Dd99e4b8d1b34bB5d1E756D` |
+| buyer1 | `qor1sctcz4y873z9anv3xn3azjrvd0c42k2vme7uuy` | `0x8617815487f4445ecD9134E3d1486c6Bf155594c` |
+| reporter | `qor1fww04y96ggj9desg6xx8333hr4262yvt5h6rg4` | `0x4B9cFA90BA422456e608D18C78c6371D55A5118b` |
+
+Test canary (key in `.env`): `0x2C72918947e6b3898922f6f4Fbbb825060B0A29A`.
+
+Setup on 2026-11-28 (faucet 100 QOR → deployer, then):
+
+| Step | Tx | Height |
+|---|---|---|
+| deployer: `MsgRegisterPQCKeyV2` with proof | `4812A3B43C25EB7286D43D9F9FDFBB9EB5ADD5A9499994C236E0D105590FB656` | 10915019 |
+| deployer → lp1, 35 QOR (hybrid ML-DSA-87) | `670D279468DF824DCDB226C7E403E373DAA09AFE54AC9B994E4A9C7F25B3D0FE` | 10915035 |
+| deployer → buyer1, 10 QOR (hybrid) | `3E98D1920080CF22C4E937E8280FA0D0AE6A72FB93982C35743F4E8A1CC6C617` | 10915046 |
+| deployer → reporter, 5 QOR (hybrid) | `2DCE72F77C64342897C56E4622659405DF260D9B3BCB34B3C73ECF0FA3F00805` | 10915055 |
+| lp1: register with proof | `3AC2DEBA54EB331E0AD51AC3E808C74CF4F7DA4EE3CF8AE52EAC452440020602` | 10915071 |
+| buyer1: register with proof | `D37AB54623F7B5F7C2D0F61E5BAEEC4EA009888A21AC089BDCFE101CDC57C5A1` | 10915081 |
+| reporter: register with proof | `DF59D6BC4FA6C96E39B79CBD225F6E1FC1A3813C8FAE87F4C6B0312F34497D35` | 10915094 |
+
+### Retired M0 accounts (spike evidence only)
+
+Used for SPIKES S1–S5 on 2026-11-22. Their keys were lost with the cloud sandbox; the spike txs below stay valid evidence.
+
+| Name | qor1 | 0x |
+|---|---|---|
+| deployer | `qor1l69nm6wn5s999z4t0wtxum3xm58x3z4wghxvu9` | `0xfE8b3De9D3A40a528aaB7B966e6e26DD0e688aae` |
 | lp1 | `qor15uwachj8qyczfrfedktxkx2keulhe8htlhmwk9` | `0xa71ddC5e470130248D396d966b1956CF3f7c9eEb` |
 | buyer1 | `qor1fhmw6u03zl0llvhxfk4hfzsxrua8reftcxtzjj` | `0x4DF6ED71f117dfFfB2e64Dab748A061f3A71e52B` |
 | reporter | `qor1lp0nlay9uredcr965rfetem4chm9nrw8uqpwfz` | `0xf85f3fF485e0F2Dc0CBaA0D395e775c5f6598Dc7` |
+| test canary | | `0x0Ae21f953E44fcf539D3842f2A5A6D8e2095c7A5` |
 
 ## Spike contracts (M0)
 

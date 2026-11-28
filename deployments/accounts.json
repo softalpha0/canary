@@ -1,22 +1,22 @@
 [
   {
     "name": "deployer",
-    "qor": "qor1l69nm6wn5s999z4t0wtxum3xm58x3z4wghxvu9",
-    "evm": "0xfE8b3De9D3A40a528aaB7B966e6e26DD0e688aae"
+    "qor": "qor1885f205uag99tre7u0zdmr3m7ny0veg44r84qw",
+    "evm": "0x39e8953E9cEA0A558f3Ee3C4dD8e3BF4C8F66515"
   },
   {
     "name": "lp1",
-    "qor": "qor15uwachj8qyczfrfedktxkx2keulhe8htlhmwk9",
-    "evm": "0xa71ddC5e470130248D396d966b1956CF3f7c9eEb"
+    "qor": "qor1gxz8l449kqnrm8wene9c6xe5hdw3uatdqr0djr",
+    "evm": "0x41847FD6a5b0263d9Dd99e4b8d1b34bB5d1E756D"
   },
   {
     "name": "buyer1",
-    "qor": "qor1fhmw6u03zl0llvhxfk4hfzsxrua8reftcxtzjj",
-    "evm": "0x4DF6ED71f117dfFfB2e64Dab748A061f3A71e52B"
+    "qor": "qor1sctcz4y873z9anv3xn3azjrvd0c42k2vme7uuy",
+    "evm": "0x8617815487f4445ecD9134E3d1486c6Bf155594c"
   },
   {
     "name": "reporter",
-    "qor": "qor1lp0nlay9uredcr965rfetem4chm9nrw8uqpwfz",
-    "evm": "0xf85f3fF485e0F2Dc0CBaA0D395e775c5f6598Dc7"
+    "qor": "qor1fww04y96ggj9desg6xx8333hr4262yvt5h6rg4",
+    "evm": "0x4B9cFA90BA422456e608D18C78c6371D55A5118b"
   }
 ]
