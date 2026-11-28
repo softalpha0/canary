@@ -60,3 +60,12 @@ None changes behaviour the plan defines. They make failures explicit:
 - Plan 08 orders M2 as: deploy, seed, then QCAI Stage 1. The owner wants the contracts deployed **once**, so Stage 1 runs first, on `contracts/flattened/Canary.flat.sol` at commit `3959f65`. Findings are fixed, and then `pnpm deploy:testnet` deploys the fixed code (rehearsed on a local fork: `docs/spike-logs/m2-deploy-dryrun.log`).
 - Stage 2 (M4) still audits the fixed code, so the two-stage requirement is unchanged.
 - Not affected: the test canary dies in the M4 E2E run, and a dead canary stays dead. Plan M7 already redeploys only the **test** registry and pool for the video. The real canary pool keeps its single deployment.
+
+## D-011 — Web app (M3) details · 2026-11-28
+
+- **Track B only in the app.** Pools run `MODE_RAW` (D-001), so `PQAuthorizeButton` always shows the "Sign with the Canary CLI" modal (`pnpm pq:sign`), validates the 4,627-byte signature, pre-checks it with a `pqcVerify` eth_call, then sends. There is no QoreX signing path (plan 08 cut order #2).
+- **/setup steps 2–3 (QoreX) are amber, not red,** while msgMode is RAW: QoreX isn't needed to sign. They stay live so Track A can be switched on later.
+- **No Multicall3.** It isn't verified on chain 9800, so reads are plain eth_calls (≈ 20 per 5 s poll on a pool page).
+- **Generated files are committed** (`app/src/generated/`: ABIs, deployment, canary, demo accounts; public data only) so the app builds on hosts without Foundry. `pnpm --filter app sync` refreshes them; `prebuild` runs it.
+- **Local UI rig** (`scripts/dev/local-chain.ts`, `pnpm --filter app dev:local`): deploys the real contracts to anvil with the precompile mocks etched at 0x…0a01/0a02. Used on 2026-11-28 to click through buy cover → kill → banner (< 5 s) → signed claim → paid, deposit → signed request, and the refusal paths (short signature, wrong signature, expired deadline). Not testnet evidence: M3's screenshots still need the testnet deploy and MetaMask (D-008).
+- Bundle is ~3.3 MB (700 kB gzip), mostly `@qorechain/sdk`. Acceptable for the demo; code-splitting is a polish item.

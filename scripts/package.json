@@ -22,7 +22,8 @@
     "pq:sign": "tsx pq-sign.ts",
     "deploy:testnet": "tsx deploy.ts",
     "verify:bytecode": "tsx verify-bytecode.ts",
-    "seed": "tsx seed.ts"
+    "seed": "tsx seed.ts",
+    "dev:local-chain": "tsx dev/local-chain.ts"
   },
   "dependencies": {
     "@noble/curves": "2.4.0",

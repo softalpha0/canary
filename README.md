@@ -24,6 +24,19 @@ cp .env.example .env          # then: pnpm accounts create
 cd contracts && forge build
 ```
 
+### Web app
+
+```bash
+pnpm --filter app dev        # http://localhost:5173, QoreChain testnet (reads deployments/testnet.json)
+pnpm --filter app test       # Vitest: digest vector, premium quote, signature length, error mapping
+pnpm --filter app build      # static site in app/dist
+
+# Local click-through with mocked PQC precompiles (no testnet):
+anvil --chain-id 9800
+pnpm --filter scripts dev:local-chain
+pnpm --filter app dev:local  # http://localhost:5174
+```
+
 ## License
 
 Apache-2.0

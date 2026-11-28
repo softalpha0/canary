@@ -1,0 +1,115 @@
+import { Link } from "react-router-dom";
+import { useAccount } from "wagmi";
+import { PQAuthorizeButton } from "../components/PQAuthorizeButton";
+import { Badge, Button, Card, Notice, TxStatus } from "../components/ui";
+import { isDeployed } from "../config";
+import { coverPoolAbi } from "../generated/abis";
+import { useMyPolicies, useNow, usePoolConfig, usePoolState, type MyPolicy } from "../hooks/useChain";
+import { useSendTx } from "../hooks/useSendTx";
+import { fmtCountdown, fmtDateTime, fmtQor } from "../lib/format";
+import { POLICY_LABEL, policyStatus, type PolicyStatus } from "../lib/policy";
+
+const tone: Record<PolicyStatus, "ok" | "bad" | "warn" | "muted" | "canary"> = {
+  active: "ok",
+  expirable: "muted",
+  expired: "muted",
+  claimable: "canary",
+  paid: "ok",
+  lapsed: "bad",
+};
+
+export function Policies() {
+  const { address } = useAccount();
+  const { data, isLoading, error } = useMyPolicies(address);
+
+  if (!isDeployed) return <Notice tone="warn">Canary's contracts aren't deployed yet.</Notice>;
+  if (!address) return <Notice>Connect your EVM wallet to see your cover.</Notice>;
+
+  return (
+    <div className="space-y-6">
+      <h1 className="text-3xl font-bold">My cover</h1>
+      {error && <Notice tone="bad">The testnet RPC didn't answer. Retrying every few seconds…</Notice>}
+      {isLoading && <p className="text-muted">Loading policies…</p>}
+      {data?.length === 0 && (
+        <Card>
+          <p className="text-muted">
+            You have no policies yet. <Link to="/pool/1" className="underline">Buy cover on the test pool</Link>.
+          </p>
+        </Card>
+      )}
+      <ul className="space-y-4">
+        {data
+          ?.slice()
+          .sort((a, b) => Number(b.start - a.start))
+          .map((p) => (
+            <PolicyRow key={`${p.pool.address}-${p.id}`} p={p} />
+          ))}
+      </ul>
+    </div>
+  );
+}
+
+function PolicyRow({ p }: { p: MyPolicy }) {
+  const { data: cfg } = usePoolConfig(p.pool);
+  const { data: st } = usePoolState(p.pool);
+  const now = useNow();
+  const exp = useSendTx();
+  const status = cfg && st ? policyStatus(p, { dead: st.dead, deadAt: st.deadAt, claimWindow: cfg.claimWindow, settled: st.settled }, now) : undefined;
+
+  return (
+    <li className="rounded-xl border border-line bg-panel p-5">
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="font-mono text-lg">{fmtQor(p.coverAmount)}</span>
+        {status && <Badge tone={tone[status]}>{POLICY_LABEL[status]}</Badge>}
+        <span className="text-sm text-muted">
+          {p.pool.label} · policy #{p.id.toString()}
+        </span>
+      </div>
+      <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-3">
+        <div>
+          <dt className="text-muted">Start</dt>
+          <dd className="font-mono">{fmtDateTime(p.start)}</dd>
+        </div>
+        <div>
+          <dt className="text-muted">Expiry</dt>
+          <dd className="font-mono">{fmtDateTime(p.expiry)}</dd>
+        </div>
+        <div>
+          <dt className="text-muted">{status === "claimable" ? "Claim closes in" : status === "active" ? "Time left" : ""}</dt>
+          <dd className="font-mono">
+            {status === "claimable" && cfg && st ? fmtCountdown(st.deadAt + cfg.claimWindow - now) : status === "active" ? fmtCountdown(p.expiry - now) : ""}
+          </dd>
+        </div>
+      </dl>
+
+      {status === "claimable" && (
+        <div className="mt-4">
+          <p className="mb-3 text-sm text-muted">
+            ECDSA is now broken, so Canary doesn't trust it: the claim needs your ML-DSA-87 signature, checked on-chain by pqcVerify. The payout goes to your
+            connected account.
+          </p>
+          <PQAuthorizeButton
+            pool={p.pool.address}
+            action="CLAIM_PAYOUT"
+            owner={p.owner}
+            params={{ types: [{ type: "uint256" }, { type: "address" }], values: [p.id, p.owner] }}
+            label={`Claim ${fmtQor(p.coverAmount)}`}
+            build={(deadline, sig) => ({ address: p.pool.address, abi: coverPoolAbi, functionName: "claimPayout", args: [p.id, p.owner, deadline, sig] })}
+          />
+        </div>
+      )}
+      {status === "expirable" && (
+        <div className="mt-4">
+          <Button
+            variant="secondary"
+            disabled={exp.state.status === "signing" || exp.state.status === "confirming"}
+            onClick={() => void exp.send({ address: p.pool.address, abi: coverPoolAbi, functionName: "expire", args: [p.id] })}
+          >
+            Expire (release the pool's capacity)
+          </Button>
+          <TxStatus state={exp.state} />
+        </div>
+      )}
+    </li>
+  );
+}

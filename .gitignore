@@ -20,6 +20,9 @@ contracts/cache/
 contracts/broadcast/
 lcov.info
 
+# Local UI rig output (scripts/dev/local-chain.ts)
+deployments/local.json
+
 # Misc
 .DS_Store
 scratch/
