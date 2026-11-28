@@ -58,7 +58,11 @@ async function handle(req: Rpc): Promise<unknown> {
 }
 
 createServer(async (req, res) => {
-  res.setHeader("access-control-allow-origin", "http://localhost:5173");
+  const origin = req.headers.origin ?? "";
+  const allowed = ["http://localhost:5173", "http://localhost:5174", "https://canary-ashen.vercel.app"];
+  if (allowed.includes(origin)) res.setHeader("access-control-allow-origin", origin);
+  // Chrome's private-network access check: a public page calling 127.0.0.1 sends this preflight header.
+  res.setHeader("access-control-allow-private-network", "true");
   res.setHeader("access-control-allow-headers", "content-type");
   if (req.method === "OPTIONS") return void res.end();
   try {

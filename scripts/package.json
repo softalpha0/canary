@@ -26,7 +26,8 @@
     "dev:local-chain": "tsx dev/local-chain.ts",
     "dev:signer": "tsx dev/signer-proxy.ts",
     "e2e": "tsx e2e.ts",
-    "deploy:test-fresh": "tsx deploy-test.ts"
+    "deploy:test-fresh": "tsx deploy-test.ts",
+    "dev:record-demo": "tsx dev/record-demo.ts"
   },
   "dependencies": {
     "@noble/curves": "2.4.0",
@@ -37,6 +38,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
+    "playwright-core": "^1.65.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.1"
