@@ -846,4 +846,35 @@ contract CoverPoolTest is CoverPoolBase {
         // nothing moved
         assertEq(pool.activeCover(), 2 ether);
     }
+
+    // ================================================================ QCAI Stage 1 regressions (docs/AUDIT.md)
+
+    /// QCAI-1.3 "overflow in premium calculation": quotePremium never reverts across every cover the pool can
+    /// accept (<= uint128, buyCover's own bound) and every allowed duration; Math.mulDiv uses 512-bit intermediates.
+    function testFuzz_audit_quotePremium_noOverflowAtBounds(uint128 cover, uint64 duration) public view {
+        duration = uint64(bound(duration, pool.minDuration(), pool.maxDuration()));
+        uint256 q = pool.quotePremium(cover, duration);
+        // premium <= cover * maxRate * maxDuration / year: a premium can never exceed the cover itself here
+        assertLe(q, uint256(cover) + 1);
+    }
+
+    /// QCAI-1.5 "front-running in claimPayout": a copied signature can't redirect the payout. The signature binds
+    /// policyId and recipient, so a front-runner either fails, or pays the owner's chosen recipient for them.
+    function test_audit_claimPayout_frontRunCannotRedirect() public {
+        _deposit(lp1, 10 ether);
+        uint256 id = _buy(buyer, 5 ether, 600);
+        _kill();
+        uint256 dl = _dl();
+        bytes memory sig = _claimSig(buyer, id, buyer, dl);
+        address attacker = makeAddr("frontRunner");
+        vm.prank(attacker);
+        vm.expectRevert(PQAuth.PQBadSignature.selector);
+        pool.claimPayout(id, payable(attacker), dl, sig);
+        // submitting it unchanged only pays the owner's recipient
+        uint256 before = buyer.balance;
+        vm.prank(attacker);
+        pool.claimPayout(id, payable(buyer), dl, sig);
+        assertEq(buyer.balance - before, 5 ether);
+        assertEq(attacker.balance, 0);
+    }
 }
