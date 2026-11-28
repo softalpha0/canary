@@ -93,3 +93,17 @@ Done in the web app (`pnpm --filter app dev`) as buyer1, with the scripted walle
 | Buy 1 QOR cover, 30 min | `03-buy-cover.jpg` | `0x97a34baa7f7ee36a0c864fab15a70395e732fd38e54858df04daf83a8420e99d` | 10916801 |
 | **ML-DSA-signed `requestWithdraw`** | `04a-sign-request.jpg`, `04b-request-cooldown.jpg` | `0xc714b48391f77a0bbdafb1bfb22d11486a99da5ea82282b3128b17e75758eb2d` | 10916842 |
 | **ML-DSA-signed `executeWithdraw`** after the 120 s cooldown | `05-withdraw-executed.jpg` | `0x60570d2d89a491c79b5efddd35a0806b9e268290555832aec47bf19b7e2d7496` | 10916952 |
+
+### M4 end-to-end run (2026-11-28 15:30 UTC, `pnpm --filter scripts e2e`, log `spike-logs/m4-e2e.log`): ALL PASS
+
+| # | Check | Result | Tx | Block |
+|---|---|---|---|---|
+| 1 | Real canary #0 refuses a forged break proof (simulated) | `InvalidBreakSignature` | — | — |
+| — | reporter scoped window | opened | `E2A313840C20D3BC215EF13DB9542F48BCAA069082F1DCC57FBB483583D5373C` | 10917151 |
+| 2 | buyer1 buys 2 QOR cover, 1 h (policy #1) | success | `0xbd7d0817f715920ed4b98e5e989efe4540e314bfb8b0bea54ab40dc102ba32fe` | 10917164 |
+| 3 | reporter kills TEST canary #1 (`reportBreak`) | dead, deadAt 1795879834 | `0x92326f4db26c90bd0f4e218212e677e115a2c6fd9b60ccf51fe8fda219d3aabe` | 10917169 |
+| 4 | **buyer1 claims with an ML-DSA-87 signature** (pqcVerify on-chain), 2 QOR paid | success, gas 286,817 | `0xe57980767fbcb19a22755561712d5db4584676be99c0c4b92f34441200117739` | 10917180 |
+| 5 | Replay of the same signed claim (simulated) | reverts `AlreadyPaid` | — | — |
+| 6 | Reporter bounty (`claimBounty`), 0.18 QOR | success | `0xe696a0f15a714f9deae2a13b0cfb5562faa719f26072fdc01e0fad8b8ad87d79` | 10917184 |
+
+The app turned red without a reload: `docs/screenshots/06-dead-banner.jpg`. The test canary is now dead for good; plan M7 redeploys a fresh test registry + pool for the video (the real canary pool stays).

@@ -24,7 +24,8 @@
     "verify:bytecode": "tsx verify-bytecode.ts",
     "seed": "tsx seed.ts",
     "dev:local-chain": "tsx dev/local-chain.ts",
-    "dev:signer": "tsx dev/signer-proxy.ts"
+    "dev:signer": "tsx dev/signer-proxy.ts",
+    "e2e": "tsx e2e.ts"
   },
   "dependencies": {
     "@noble/curves": "2.4.0",
