@@ -14,7 +14,8 @@ export const config = {
   cosmosChainId: env("VITE_CHAIN_ID", "qorechain-diana"),
   evmChainId: Number(env("VITE_EVM_CHAIN_ID", "9800")),
   evmRpc: env("VITE_EVM_RPC_URL", "https://evm-testnet.qore.host"),
-  rest: env("VITE_REST_URL", "https://api-testnet.qore.host"),
+  /** QoreChain REST via the same-origin /qore-rest proxy (the REST API sends no CORS headers; vite.config.ts, vercel.json). */
+  rest: env("VITE_REST_URL", typeof window === "undefined" ? "https://api-testnet.qore.host" : `${window.location.origin}/qore-rest`),
   explorer: env("VITE_EXPLORER_URL", "https://explore.qore.network"),
   repoUrl: env("VITE_REPO_URL", "https://github.com/softalpha0/canary"),
   /** Set once the demo video is uploaded. */

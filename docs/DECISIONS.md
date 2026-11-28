@@ -76,3 +76,10 @@ None changes behaviour the plan defines. They make failures explicit:
 - Owner chose to start fresh on their own machine: `pnpm accounts create` + `pnpm canary:gen-test` (secrets written to the local `.env` only, never printed), one faucet claim (100 QOR) into the new deployer under the owner's usual faucet sign-in, then key registration with proof and hybrid-signed funding. All txs in `DEPLOYMENTS.md`.
 - The M0 spike evidence (S1–S5) is unaffected: those txs are on chain and recorded in `SPIKES.md`. The old addresses are kept in `DEPLOYMENTS.md` as retired.
 - Lesson: the owner keeps an offline backup of `.env` (password manager), since losing it loses the accounts.
+
+## D-013 — M3 walkthrough without the MetaMask extension; REST proxy fix · 2026-11-28
+
+- **Wallet stand-in.** The owner asked the agent to run the M3 walkthrough. The agent's browser has no MetaMask, so `scripts/dev/signer-proxy.ts` (dev only, bound to 127.0.0.1) plays the EIP-1193 wallet: it signs buyer1's EVM txs with the key from `.env` and relays them to the testnet RPC; the page only sees the address and tx hashes. Its `/pq-sign` endpoint runs the same code as `pnpm pq:sign`, standing in for the user pasting the CLI output. Everything else is the real app against the real chain (all hashes in `DEPLOYMENTS.md`).
+- **Still untested:** the MetaMask extension itself on chain 9800 (D-008). The outside tester (M7) uses MetaMask.
+- **Bug found and fixed:** the QoreChain REST API (`api-testnet.qore.host`) sends no CORS headers (checked: only the EVM RPC returns `access-control-allow-origin`), so browsers couldn't read window status and Setup step 5 stayed on "Checking…". The app now reaches REST through its own origin at `/qore-rest`: Vite proxy in dev and preview, and `app/vercel.json` rewrites when hosted on Vercel. A host without rewrites (GitHub Pages) would need `VITE_REST_URL` pointing at a CORS-enabled REST endpoint.
+- Known polish item: when a signed action removes its own button (e.g. the last request becomes Closed), the signing dialog closes as soon as the tx confirms, so its "Done" line isn't seen; the row/page shows the new state instead.

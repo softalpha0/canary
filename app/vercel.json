@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/qore-rest/:path*", "destination": "https://api-testnet.qore.host/:path*" },
+    { "source": "/((?!assets/|qore-rest/).*)", "destination": "/index.html" }
+  ]
+}

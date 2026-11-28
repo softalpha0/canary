@@ -81,3 +81,15 @@ Deployed 2026-11-28 by `deployer` with `pnpm deploy:testnet` (viem route, D-007)
 | lp1 deposit 10 QOR → real pool | `0x14d8cd421d8c3154c792692e16aa99c895e8c4932fd59764c26655bb588f8bf2` | 10915282 |
 | **ML-DSA-87-signed `requestWithdraw`** (pqcVerify on-chain, gas 341,707) | `0x00219dc6cef0fd37254a38cbe07297a136f33e4db5746fc5f35d871832ab6075` | 10915287 |
 | **ML-DSA-87-signed `cancelWithdraw`** | `0x0065518ad624363be5b671f03395bb5ce1b9c7998bded31b0a82ad97034044b0` | 10915295 |
+
+### M3 browser walkthrough (2026-11-28, buyer1, test pool)
+
+Done in the web app (`pnpm --filter app dev`) as buyer1, with the scripted wallet stand-in (`scripts/dev/signer-proxy.ts`, DECISIONS D-013). Screenshots in `docs/screenshots/`.
+
+| Step | Screenshot | Tx | Block |
+|---|---|---|---|
+| buyer1 scoped window | `01a`, `01b` (Setup: checks 1, 4, 5 green) | `F10972C300AA00541D5169080700FFF080DC161FC2DF9CDFD75FDD88FE189C90` | 10915520 |
+| Deposit 1 QOR | `02-deposit.jpg` | `0x3452397fabe2620443ad2c7b22accf9f82b3689631b2925d013e5d10ebcba858` | 10916777 |
+| Buy 1 QOR cover, 30 min | `03-buy-cover.jpg` | `0x97a34baa7f7ee36a0c864fab15a70395e732fd38e54858df04daf83a8420e99d` | 10916801 |
+| **ML-DSA-signed `requestWithdraw`** | `04a-sign-request.jpg`, `04b-request-cooldown.jpg` | `0xc714b48391f77a0bbdafb1bfb22d11486a99da5ea82282b3128b17e75758eb2d` | 10916842 |
+| **ML-DSA-signed `executeWithdraw`** after the 120 s cooldown | `05-withdraw-executed.jpg` | `0x60570d2d89a491c79b5efddd35a0806b9e268290555832aec47bf19b7e2d7496` | 10916952 |
