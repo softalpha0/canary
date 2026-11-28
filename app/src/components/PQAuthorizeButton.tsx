@@ -7,7 +7,7 @@
  *  4. pre-check with an eth_call to pqcVerify against the owner's registered key (no window, no gas)
  *  5. send through the EVM wallet with gas = estimate × 1.25; errors mapped to next steps
  */
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { encodeAbiParameters, keccak256, type Address, type Hex } from "viem";
 import { config } from "../config";
 import { coverPoolAbi } from "../generated/abis";
@@ -48,9 +48,44 @@ interface Prepared {
   pubkey: Hex;
 }
 
+interface OpenDialog {
+  prep: Prepared;
+  owner: Address;
+  action: ActionName;
+  onDone?: () => void;
+}
+
+/**
+ * The signing dialog lives at the app root, not inside the button: a successful action often removes the button
+ * that started it (a request becomes Closed, a policy becomes Paid), and the dialog must stay to show "Done".
+ */
+const SignDialogContext = createContext<((d: OpenDialog) => void) | null>(null);
+
+export function SignDialogProvider({ children }: { children: ReactNode }) {
+  const [dialog, setDialog] = useState<OpenDialog | null>(null);
+  return (
+    <SignDialogContext.Provider value={setDialog}>
+      {children}
+      {dialog && (
+        <SignModal
+          key={dialog.prep.digest}
+          prep={dialog.prep}
+          owner={dialog.owner}
+          action={dialog.action}
+          onClose={(done) => {
+            setDialog(null);
+            if (done) dialog.onDone?.();
+          }}
+        />
+      )}
+    </SignDialogContext.Provider>
+  );
+}
+
 export function PQAuthorizeButton({ pool, action, owner, params, build, label, disabled, variant = "primary", onDone }: Props) {
-  const [open, setOpen] = useState(false);
-  const [prep, setPrep] = useState<Prepared | null>(null);
+  const ctx = useContext(SignDialogContext);
+  if (!ctx) throw new Error("PQAuthorizeButton needs <SignDialogProvider> above it");
+  const openDialog = ctx;
   const [prepError, setPrepError] = useState<string | null>(null);
   const [preparing, setPreparing] = useState(false);
 
@@ -72,8 +107,7 @@ export function PQAuthorizeButton({ pool, action, owner, params, build, label, d
       ]);
       const js = actionDigest({ chainId: BigInt(config.evmChainId), verifyingContract: pool, action: ACTIONS[action], owner, nonce, deadline, paramsHash: ph });
       if (js !== digest) throw new Error(`Digest mismatch (contract ${digest}, app ${js}). Don't sign: reload the page and report this.`);
-      setPrep({ build, digest, deadline, nonce, pubkey: key.pubkey });
-      setOpen(true);
+      openDialog({ prep: { build, digest, deadline, nonce, pubkey: key.pubkey }, owner, action, onDone });
     } catch (e) {
       setPrepError(e instanceof Error && e.message.includes("ML-DSA-87") ? e.message : explain(e));
     } finally {
@@ -90,18 +124,6 @@ export function PQAuthorizeButton({ pool, action, owner, params, build, label, d
         <p className="mt-2 text-sm text-bad" role="alert">
           {prepError}
         </p>
-      )}
-      {open && prep && (
-        <SignModal
-          prep={prep}
-          owner={owner}
-          action={action}
-          onClose={(done) => {
-            setOpen(false);
-            setPrep(null);
-            if (done) onDone?.();
-          }}
-        />
       )}
     </>
   );

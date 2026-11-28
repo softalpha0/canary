@@ -3,6 +3,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { WagmiProvider } from "wagmi";
 import { App } from "./App";
+import { SignDialogProvider } from "./components/PQAuthorizeButton";
 import { QorexProvider } from "./hooks/useQorex";
 import "./index.css";
 import { wagmiConfig } from "./wagmi";
@@ -14,7 +15,9 @@ createRoot(document.getElementById("root")!).render(
     <WagmiProvider config={wagmiConfig}>
       <QueryClientProvider client={queryClient}>
         <QorexProvider>
-          <App />
+          <SignDialogProvider>
+            <App />
+          </SignDialogProvider>
         </QorexProvider>
       </QueryClientProvider>
     </WagmiProvider>
