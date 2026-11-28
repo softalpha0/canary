@@ -1,0 +1,10 @@
+deployer 0x39e8953E9cEA0A558f3Ee3C4dD8e3BF4C8F66515 on chain 9800 via https://evm-testnet.qore.host
+real canary 0xcE071018914e03Cb1eC2aD9e3EbbA7af87dB305D  test canary 0x2C72918947e6b3898922f6f4Fbbb825060B0A29A
+unscoped deploy window: tx EA6D948E3D9A16016FC5336A0D18E561A8A52E738BC0B0E19D9BA6B52DF8B134 height 10915175
+CanaryRegistry  0x0400974934838d526de9390b68bfab0a96e86a6e  tx 0x6bc2e9fe6e41ed061c5bd84e1b87035e9bf2afe025f9b36deb98a48af4454266  block 10915185  gas 982073/1227591 (est 982073)
+CoverPool       0xafd25538e37df8dc919e0c89d8ef48123295e608  tx 0x132c9a4246ce2f787bd406eaeb2483ba3c0a1958aea5ccbaf45d2768c587dbd2  block 10915187  gas 2868292/3585365 (est 2868292)
+CoverPool       0x47ad5572c33f8ba9aeeb740ca2fbd3f6662dcdbe  tx 0x9437d9a5e79f48ba6a264a7af92ae8950f926afe4ea9230e04aa44d34cb2a6f7  block 10915190  gas 2868244/3585305 (est 2868244)
+bytecode CanaryRegistry  MATCH (2944 bytes, 0 immutable refs masked)
+bytecode CoverPool #0    MATCH (12628 bytes, 28 immutable refs masked)
+bytecode CoverPool #1    MATCH (12628 bytes, 28 immutable refs masked)
+→ C:\Users\softapha\Documents\canary\deployments\testnet.json

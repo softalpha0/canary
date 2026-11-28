@@ -61,4 +61,23 @@ Throwaway contracts from S2 (2026-11-22). Not part of Canary.
 
 ## Canary contracts
 
-_Deployed in M2._
+Deployed 2026-11-28 by `deployer` with `pnpm deploy:testnet` (viem route, D-007), msgMode RAW (D-001). Code = commit `3959f65` contracts, audited in QCAI Stage 1 (`AUDIT.md`). Log: `spike-logs/m2-deploy-testnet.log`.
+
+| Contract | Address | Deploy tx | Block |
+|---|---|---|---|
+| CanaryRegistry | `0x0400974934838d526De9390B68BfaB0a96E86A6E` | `0x6bc2e9fe6e41ed061c5bd84e1b87035e9bf2afe025f9b36deb98a48af4454266` | 10915185 |
+| CoverPool #0 (real canary) | `0xaFd25538E37dF8dC919e0c89D8EF48123295e608` | `0x132c9a4246ce2f787bd406eaeb2483ba3c0a1958aea5ccbaf45d2768c587dbd2` | 10915187 |
+| CoverPool #1 (test canary) | `0x47ad5572c33f8Ba9AEEb740Ca2Fbd3f6662dcDbE` | `0x9437d9a5e79f48ba6a264a7af92ae8950f926afe4ea9230e04aa44d34cb2a6f7` | 10915190 |
+
+- Unscoped deploy window (deployer): `EA6D948E3D9A16016FC5336A0D18E561A8A52E738BC0B0E19D9BA6B52DF8B134`, height 10915175.
+- Checks: `pnpm verify:bytecode` → all MATCH; `pnpm canary:verify` → ALL PASS, incl. canary #0 on-chain == derived `0xcE071018914e03Cb1eC2aD9e3EbbA7af87dB305D` (`spike-logs/m2-verify-canary.log`).
+
+### Seeding and first PQ-authorised calls (`pnpm --filter scripts seed`, log `spike-logs/m2-seed.log`)
+
+| Step | Tx | Block |
+|---|---|---|
+| lp1 scoped window (targets: registry + both pools) | `371A257DC4F449405A50D471117F3D4AA15877CDFF22FB97ACF1BB12B56A697A` | 10915255 |
+| lp1 deposit 20 QOR → test pool | `0x19947674a6e152a0e3708946601f11336c3481d39639006ffceab32957a6fbfc` | 10915280 |
+| lp1 deposit 10 QOR → real pool | `0x14d8cd421d8c3154c792692e16aa99c895e8c4932fd59764c26655bb588f8bf2` | 10915282 |
+| **ML-DSA-87-signed `requestWithdraw`** (pqcVerify on-chain, gas 341,707) | `0x00219dc6cef0fd37254a38cbe07297a136f33e4db5746fc5f35d871832ab6075` | 10915287 |
+| **ML-DSA-87-signed `cancelWithdraw`** | `0x0065518ad624363be5b671f03395bb5ce1b9c7998bded31b0a82ad97034044b0` | 10915295 |

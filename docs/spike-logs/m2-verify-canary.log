@@ -1,0 +1,11 @@
+PASS  RFC 9380 J.8.1 msg=""
+PASS  RFC 9380 J.8.1 msg="abc"
+PASS  RFC 9380 J.8.1 msg="abcdef0123456789"
+PASS  RFC 9380 J.8.1 msg="q128_qqq…(133)"
+PASS  RFC 9380 J.8.1 msg="a512_aaa…(517)"
+derived  0xcE071018914e03Cb1eC2aD9e3EbbA7af87dB305D  from msg="QoreChain Canary 2026 #1" dst="CANARY-V1-QORECHAIN_XMD:SHA-256_SSWU_RO_"
+PASS  matches deployments/canary.json  0xcE071018914e03Cb1eC2aD9e3EbbA7af87dB305D
+PASS  matches CanaryRegistry 0x0400974934838d526De9390B68BfaB0a96E86A6E canary #0 (eth_call)  0xcE071018914e03Cb1eC2aD9e3EbbA7af87dB305D
+PASS  on-chain phrase and DST match  "QoreChain Canary 2026 #1" / "CANARY-V1-QORECHAIN_XMD:SHA-256_SSWU_RO_"
+PASS  canary #0 is flagged as the real canary
+verify-canary: ALL PASS
