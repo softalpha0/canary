@@ -1,0 +1,9 @@
+reusing live unscoped window on deployer (3 txs, 1108 blocks left)
+CanaryRegistry  0xc32709af37ef038b1e9ff7ccee2c6dc6afadd6c6  tx 0x72543434cb1e6a1ccc9904215b6f7820ebf73a684d0f519962fccf7ffeb9aae7  block 10925883  gas 982073/1227591
+CoverPool       0xb2274bf96405cede8b692c10f907ac1412b2cea6  tx 0xa614c8ffe19655fd2bd1a622977dd92d179ce06028917dc3bcb1d11b0ab3e831  block 10925885  gas 2868256/3585320
+bytecode CanaryRegistry  MATCH
+bytecode CoverPool #1    MATCH
+→ deployments/testnet.json updated (old registry + test pool kept under `previous`)
+  tx 4201EAFCBDA085F522FDF15DE1A49BA3F57BA9165AE4153309AA84B9018A2075 height 10925904
+  blocks=17280 maxTxs=100 maxValue=50.000000 QOR targets=0xC32709AF37eF038B1e9Ff7CcEe2c6Dc6afadd6c6,0xaFd25538E37dF8dC919e0c89D8EF48123295e608,0xB2274bf96405CEde8B692C10f907aC1412B2CEA6
+deployer deposit 10 QOR → fresh test pool 0xB2274bf96405CEde8B692C10f907aC1412B2CEA6: tx 0xa2102c66b15a6ca0c2871ffd8add151a8751c1a1ddcf76c9179e126aa3824f04 block 10925923

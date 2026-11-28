@@ -107,3 +107,17 @@ Done in the web app (`pnpm --filter app dev`) as buyer1, with the scripted walle
 | 6 | Reporter bounty (`claimBounty`), 0.18 QOR | success | `0xe696a0f15a714f9deae2a13b0cfb5562faa719f26072fdc01e0fad8b8ad87d79` | 10917184 |
 
 The app turned red without a reload: `docs/screenshots/06-dead-banner.jpg`. The test canary is now dead for good; plan M7 redeploys a fresh test registry + pool for the video (the real canary pool stays).
+
+## Fresh TEST canary for the demo (2026-11-28, `pnpm --filter scripts deploy:test-fresh`, log `spike-logs/m7-deploy-test-fresh.log`)
+
+The E2E run killed the test canary, and a dead canary stays dead, so plan M7's fresh test registry + pool were deployed. **The real canary pool #0 was not redeployed** (D-010); it keeps reading the original registry `0x0400…6A6E`, where the real canary is alive. `deployments/testnet.json` now points at the new registry and test pool and lists the retired ones under `previous`.
+
+| Contract | Address | Tx | Block |
+|---|---|---|---|
+| CanaryRegistry (current; #0 real, #1 test) | `0xC32709AF37eF038B1e9Ff7CcEe2c6Dc6afadd6c6` | `0x72543434cb1e6a1ccc9904215b6f7820ebf73a684d0f519962fccf7ffeb9aae7` | 10925883 |
+| CoverPool #1 (test canary, current) | `0xB2274bf96405CEde8B692C10f907aC1412B2CEA6` | `0xa614c8ffe19655fd2bd1a622977dd92d179ce06028917dc3bcb1d11b0ab3e831` | 10925885 |
+| deployer deposit 10 QOR → new test pool | | `0xa2102c66b15a6ca0c2871ffd8add151a8751c1a1ddcf76c9179e126aa3824f04` | 10925923 |
+
+Deployer windows: unscoped `E0AC523BE240CE95A5E6FDF07B99B1DC6E1471F6AAB1F9BA9EBA855A68F1EC6E` (10925789), scoped to the new targets `4201EAFCBDA085F522FDF15DE1A49BA3F57BA9165AE4153309AA84B9018A2075` (10925904). `verify:bytecode` ALL MATCH; `canary:verify` ALL PASS against the new registry.
+
+Retired: registry `0x0400974934838d526De9390B68BfaB0a96E86A6E` (test canary dead, E2E) and test pool `0x47ad5572c33f8Ba9AEEb740Ca2Fbd3f6662dcDbE`.

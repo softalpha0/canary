@@ -24,6 +24,9 @@ export interface TestnetDeployment {
   pools: Record<string, Address>; // canaryId → pool
   poolInfo: Record<string, PoolInfo>;
   canaries: { id: number; address: Address; isTest: boolean; label: string; msg: string; dst: string }[];
+  /** Registry the real pool (#0) reads, once the test registry has been redeployed (deploy-test.ts). */
+  realPoolRegistry?: Address;
+  previous?: { retiredAt: string; reason: string; registry: Address; testPool: Address }[];
 }
 
 export const deploymentPath = (name = process.env.DEPLOYMENT_FILE ?? "testnet.json") =>

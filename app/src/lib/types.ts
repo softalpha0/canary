@@ -18,4 +18,6 @@ export interface Deployment {
     { address: Address; canaryId: number; label: string; tx: Hex; block: string; config: Record<string, string | number> }
   >;
   canaries: { id: number; address: Address; isTest: boolean; label: string; msg: string; dst: string }[];
+  realPoolRegistry?: Address;
+  previous?: { retiredAt: string; reason: string; registry: Address; testPool: Address }[];
 }

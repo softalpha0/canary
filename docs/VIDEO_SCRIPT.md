@@ -4,8 +4,8 @@ Adapted from `plan/09_SUBMISSION.md` to the final app. Record on 1 Dec, after a 
 
 ## Before recording (checklist)
 
-- [ ] Fresh test registry + test pool deployed; `pnpm --filter app sync`; app restarted (`pnpm --filter app dev`).
-- [ ] lp1 has deposited into the fresh test pool (so there is capital to cover).
+- [x] Fresh test registry + test pool deployed (28 Nov, `0xB227…2CEA6`), seeded with 10 QOR by deployer.
+- [ ] Live app (Vercel) shows the test canary ALIVE, or run locally with `pnpm --filter app dev`.
 - [ ] buyer1 and reporter have scoped windows (`pnpm window status --account buyer1`, same for reporter); open them if not.
 - [ ] Wallet in the browser is **buyer1** (`0x8617…594c`) on QoreChain Testnet. Setup page: checks 1, 4, 5 green.
 - [ ] Two terminals ready in the repo: one for `pnpm pq:sign …`, one for `pnpm demo:kill`.

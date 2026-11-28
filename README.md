@@ -86,9 +86,9 @@ Contracts are live on QoreChain testnet (chain 9800):
 
 | Contract | Address |
 |---|---|
-| CanaryRegistry | `0x0400974934838d526De9390B68BfaB0a96E86A6E` |
+| CanaryRegistry | `0xC32709AF37eF038B1e9Ff7CcEe2c6Dc6afadd6c6` (current; the real pool reads the original `0x0400…6A6E`) |
 | CoverPool #0 (real canary) | `0xaFd25538E37dF8dC919e0c89D8EF48123295e608` |
-| CoverPool #1 (test canary) | `0x47ad5572c33f8Ba9AEEb740Ca2Fbd3f6662dcDbE` (its canary was killed in the E2E run; a fresh test pool comes with the video) |
+| CoverPool #1 (test canary) | `0xB2274bf96405CEde8B692C10f907aC1412B2CEA6` (fresh; the first test canary was killed in the E2E run) |
 
 Setup in five steps (the app's `/setup` page checks each one live):
 
