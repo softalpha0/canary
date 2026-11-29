@@ -208,6 +208,8 @@ export function usePosition(pool: PoolRef | undefined, owner: Address | undefine
 export interface MyPolicy extends PolicyData {
   id: bigint;
   pool: PoolRef;
+  /** keccak256 of the QoreSeal envelope sealed with the policy, or 0x0 (D-016). */
+  noteHash: `0x${string}`;
 }
 
 /** The connected account's policies across both pools. */
@@ -225,9 +227,9 @@ export function useMyPolicies(owner: Address | undefined) {
             publicClient.readContract({ address: pool.address, abi: coverPoolAbi, functionName: "policies", args: [BigInt(i)] }),
           ),
         );
-        ps.forEach(([o, coverAmount, start, expiry, released, paid], i) => {
+        ps.forEach(([o, coverAmount, start, expiry, released, paid, noteHash], i) => {
           if (o.toLowerCase() === owner!.toLowerCase()) {
-            out.push({ id: BigInt(i), pool, owner: o, coverAmount: BigInt(coverAmount), start: BigInt(start), expiry: BigInt(expiry), released, paid });
+            out.push({ id: BigInt(i), pool, owner: o, coverAmount: BigInt(coverAmount), start: BigInt(start), expiry: BigInt(expiry), released, paid, noteHash });
           }
         });
       }

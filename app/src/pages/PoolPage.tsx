@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { createContext, useContext, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { zeroHash, type Address } from "viem";
@@ -14,6 +15,8 @@ import { requestStatus } from "../lib/policy";
 import { MODE_QOREX } from "../lib/pqmessage";
 import { useQorex } from "../hooks/useQorex";
 import { quotePremium } from "../lib/premium";
+import { MAX_NOTE_LENGTH, fetchOwnerKemKey, sealNote, storeNote } from "../lib/seal";
+import { demoAccounts } from "../generated/accounts";
 import { StatusPulse } from "./Home";
 
 export function PoolPage() {
@@ -319,13 +322,30 @@ function CoverPanel({ pool, cfg, st }: { pool: PoolRef; cfg: PoolConfig; st: Poo
   const capacity = premium !== undefined ? st.totalAssets + premium - st.activeCover : st.freeAssets;
   const fits = cover !== undefined && cover <= capacity;
   const blocked = st.dead ? "Cover closed (canary dead)" : st.paused ? "New cover paused" : undefined;
+  // QoreSeal (D-016): an optional note, sealed in the browser to the owner's ML-KEM-1024 key; only its hash goes on-chain.
+  const [note, setNote] = useState("");
+  const [noteErr, setNoteErr] = useState<string | null>(null);
+  const kem = useQuery({ queryKey: ["kem", address], enabled: !!address, staleTime: 60_000, queryFn: () => fetchOwnerKemKey(address!) });
+  const demo = address ? demoAccounts.find((a) => a.evm.toLowerCase() === address.toLowerCase())?.name : undefined;
 
   async function onBuy() {
     if (!cover || !address) return;
+    setNoteErr(null);
+    let noteHash: `0x${string}` = zeroHash;
+    let sealed: { text: string; hash: `0x${string}` } | undefined;
+    if (note.trim()) {
+      if (!kem.data) return setNoteErr("The owner has no QoreSeal key registered, so the note can't be sealed. Remove the note or register a key first.");
+      sealed = await sealNote(kem.data, note.trim());
+      noteHash = sealed.hash;
+    }
     // Pay exactly what the contract quotes now (the rate could change between render and click).
     const value = await publicClient.readContract({ address: pool.address, abi: coverPoolAbi, functionName: "quotePremium", args: [cover, duration] });
-    const h = await buy.send({ address: pool.address, abi: coverPoolAbi, functionName: "buyCover", args: [address, cover, duration, zeroHash], value });
-    if (h) setAmount("");
+    const h = await buy.send({ address: pool.address, abi: coverPoolAbi, functionName: "buyCover", args: [address, cover, duration, noteHash], value });
+    if (h) {
+      if (sealed) storeNote(sealed.hash, sealed.text);
+      setAmount("");
+      setNote("");
+    }
   }
 
   return (
@@ -339,6 +359,30 @@ function CoverPanel({ pool, cfg, st }: { pool: PoolRef; cfg: PoolConfig; st: Poo
         <Field label="Cover amount (QOR)" hint={`Pool can back about ${fmtQor(capacity)} more.`}>
           <input className={inputCls} inputMode="decimal" placeholder="1.0" value={amount} onChange={(e) => setAmount(e.target.value)} />
         </Field>
+        <Field
+          label="Private note (optional, sealed with QoreSeal)"
+          hint={
+            kem.data ? (
+              "Encrypted in your browser with ML-KEM-1024 (FIPS 203) to the owner's key in QoreChain's KEM registry. Only its hash goes on-chain."
+            ) : kem.isLoading ? (
+              "Checking the owner's QoreSeal key…"
+            ) : (
+              <>
+                The owner has no QoreSeal (ML-KEM-1024) key registered yet: <span className="font-mono">pnpm seal:register --account {demo ?? "<name>"}</span>
+              </>
+            )
+          }
+        >
+          <textarea
+            className={`${inputCls} min-h-[72px] font-sans text-sm`}
+            maxLength={MAX_NOTE_LENGTH}
+            disabled={!kem.data}
+            placeholder={kem.data ? "e.g. which wallet this protects, who to call if it pays out" : "Needs a registered QoreSeal key"}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+          />
+        </Field>
+        {noteErr && <p className="text-sm text-bad">{noteErr}</p>}
         <Field label="Duration" hint={`Between ${fmtDuration(cfg.minDuration)} and ${fmtDuration(cfg.maxDuration)}.`}>
           <div className="flex gap-2">
             <input className={inputCls} inputMode="numeric" value={n} onChange={(e) => setN(e.target.value)} aria-label="Duration amount" />

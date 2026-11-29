@@ -1,5 +1,10 @@
 import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { zeroHash } from "viem";
 import { useAccount } from "wagmi";
+import { Code } from "../components/ui";
+import { demoAccounts } from "../generated/accounts";
+import { loadNote, noteHashOf } from "../lib/seal";
 import { useQorex } from "../hooks/useQorex";
 import { PQAuthorizeButton } from "../components/PQAuthorizeButton";
 import { Badge, Button, Card, Notice, TxStatus } from "../components/ui";
@@ -98,6 +103,8 @@ function PolicyRow({ p }: { p: MyPolicy }) {
         </div>
       </dl>
 
+      {p.noteHash !== zeroHash && <SealedNote hash={p.noteHash} owner={p.owner} />}
+
       {status === "claimable" && (
         <div className="mt-4">
           <p className="mb-3 text-sm text-muted">
@@ -127,5 +134,34 @@ function PolicyRow({ p }: { p: MyPolicy }) {
         </div>
       )}
     </li>
+  );
+}
+
+/** The policy's QoreSeal note (D-016): only its hash is on-chain; the envelope is kept in the browser that sealed it. */
+function SealedNote({ hash, owner }: { hash: `0x${string}`; owner: string }) {
+  const text = loadNote(hash);
+  const [matches, setMatches] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (text) void noteHashOf(text).then((h) => setMatches(h.toLowerCase() === hash.toLowerCase())).catch(() => setMatches(false));
+  }, [text, hash]);
+  const name = demoAccounts.find((a) => a.evm.toLowerCase() === owner.toLowerCase())?.name ?? "<owner>";
+  return (
+    <div className="mt-4 rounded-xl border border-ok/25 bg-ok/[0.05] p-4 text-sm">
+      <div className="font-semibold">🔒 Sealed note (QoreSeal · ML-KEM-1024)</div>
+      <p className="mt-1 text-muted">
+        Encrypted to the owner's post-quantum KEM key; only its hash is on-chain: <span className="font-mono break-all">{hash}</span>
+      </p>
+      {text ? (
+        <div className="mt-3 space-y-2">
+          <p className={matches ? "text-ok" : matches === false ? "text-bad" : "text-muted"}>
+            {matches ? "✓ The envelope saved in this browser matches the on-chain hash." : matches === false ? "✗ The saved envelope doesn't match the on-chain hash." : "Checking the saved envelope…"}
+          </p>
+          <p className="text-muted">Only the owner can read it, with their key:</p>
+          <Code>{`pnpm seal:open --account ${name} --envelope ${text}`}</Code>
+        </div>
+      ) : (
+        <p className="mt-2 text-muted">The envelope was sealed in another browser; its holder can open it with <span className="font-mono">pnpm seal:open</span>.</p>
+      )}
+    </div>
   );
 }

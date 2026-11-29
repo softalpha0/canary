@@ -13,7 +13,7 @@ The pre-judging checklist from `plan/09_SUBMISSION.md`, each item with where to 
 | ✅ | Cover image, 16:9, ≥ 1200×675 | [`cover.png`](cover.png) (1200×675) |
 | ✅ | Demo video ≤ 3:00, linked on the project page and in the README | https://youtu.be/1gQ1WEMfLyo (2:20; every step a real testnet tx; how it was made: [`VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md)) |
 | ✅ | `qor1…` testnet addresses on the project page | the four demo accounts ([`DEPLOYMENTS.md`](DEPLOYMENTS.md)) |
-| ✅ | Kits Verified: `@qorechain/sdk`, `@qorechain/pqc`, `@qorechain/qoresign` | project page: all three VERIFIED |
+| ✅ | Kits Verified: `@qorechain/sdk`, `@qorechain/pqc`, `@qorechain/qoresign` (+ `@qorechain/qoreseal`) | project page: VERIFIED (press Check again after adding QoreSeal) |
 | ✅ | Network features Verified: EVM window (incl. scoped), hybrid ML-DSA-87 txs, PQC key registration with proof | project page: all three VERIFIED |
 | ✅ | Declared by hand: Solidity PQC signature check, Solidity PQC key status | [`PQAuth.sol`](../contracts/src/lib/PQAuth.sol) `verify` / `ownerKey` |
 | ✅ | Category requirement: scoped EVM window | [`scripts/window.ts`](../scripts/window.ts), app Setup page; window txs in `DEPLOYMENTS.md`; non-target refused in [`SPIKES.md`](SPIKES.md) S2 |
@@ -38,4 +38,4 @@ The pre-judging checklist from `plan/09_SUBMISSION.md`, each item with where to 
 | M7 Video, tester, final deploy | ✅ / ⏳ | video ✅, fresh test pool ✅, project page ✅; outside tester optional |
 | M8 Buffer and submit | ⏳ | final "Check again" on 2 Dec; no contract changes |
 
-Not built (by choice): QoreSeal sealed policy notes (P1). `noteHash` exists in the contract and is always `0x0` in this build.
+P1 extras built: `/activity` feed; **QoreX in-browser signing** (QoreX-mode test pool, D-015); **QoreSeal sealed policy notes** (ML-KEM-1024 via the KEM registry, D-016).

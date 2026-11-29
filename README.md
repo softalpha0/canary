@@ -39,7 +39,9 @@ flowchart LR
 | Pause cover / set premium rate | Pool admin | same | `setPaused`, `setPremiumRate` | unit tests (`test_admin_*`) |
 | Deposit / buy cover | — (not sensitive) | owner must hold a registered, proven ML-DSA-87 key | `deposit`, `buyCover` | [`0x3452397f…a858`](https://explore.qore.network/tx/0x3452397fabe2620443ad2c7b22accf9f82b3689631b2925d013e5d10ebcba858), [`0x97a34baa…e99d`](https://explore.qore.network/tx/0x97a34baa7f7ee36a0c864fab15a70395e732fd38e54858df04daf83a8420e99d) |
 
-Signatures are produced with the **Canary CLI** (`pnpm pq:sign`, Track B: `@qorechain/qoresign` derives the account's canonical ML-DSA-87 key, `@qorechain/pqc` signs the raw 32-byte digest). The app shows the exact command, validates the 4,627-byte signature and pre-checks it with a `pqcVerify` eth_call before sending. QoreX in-browser signing wasn't proven on testnet, so it isn't used ([D-001](docs/DECISIONS.md)).
+**Two ways to sign:** on the test pool (QoreX mode) you can **sign in the browser with QoreX**: QoreX holds the ML-DSA-87 key and signs, your EVM wallet only submits ([D-015](docs/DECISIONS.md), first QoreX-signed tx [`0x541115bc…ee48`](https://explore.qore.network/tx/0x541115bc040c9d643a20f1342a33c746c50c0a335acbaa3a9054f5c1a0e1ee48)). Anywhere, signatures can come from the **Canary CLI** (`pnpm pq:sign`, Track B: `@qorechain/qoresign` derives the account's canonical ML-DSA-87 key, `@qorechain/pqc` signs the raw 32-byte digest). The app shows the exact command, validates the 4,627-byte signature and pre-checks it with a `pqcVerify` eth_call before sending. The real-canary pool keeps CLI-only signing (RAW mode), as deployed and audited.
+
+**Sealed policy notes (QoreSeal):** when buying cover you can add a private note. It's encrypted in the browser with **ML-KEM-1024** (FIPS 203) to the owner's key in QoreChain's KEM registry; only its hash is stored in the policy. The owner reads it with `pnpm seal:open` ([D-016](docs/DECISIONS.md)).
 
 ## Category requirements
 
@@ -152,7 +154,7 @@ Timeline: plan and spikes 22 Nov · contracts, tests and scripts 22–23 Nov · 
 
 ## Credits
 
-- QoreChain kits: [`@qorechain/sdk`](https://www.npmjs.com/package/@qorechain/sdk), [`@qorechain/pqc`](https://www.npmjs.com/package/@qorechain/pqc), [`@qorechain/qoresign`](https://www.npmjs.com/package/@qorechain/qoresign); precompiles `pqcVerify` and `pqcKeyStatus`; QCAI auditor.
+- QoreChain kits: [`@qorechain/sdk`](https://www.npmjs.com/package/@qorechain/sdk), [`@qorechain/pqc`](https://www.npmjs.com/package/@qorechain/pqc), [`@qorechain/qoresign`](https://www.npmjs.com/package/@qorechain/qoresign), [`@qorechain/qoreseal`](https://www.npmjs.com/package/@qorechain/qoreseal); the QoreX extension; precompiles `pqcVerify` and `pqcKeyStatus`; QCAI auditor.
 - [OpenZeppelin Contracts](https://github.com/OpenZeppelin/openzeppelin-contracts) v5.4.0 (`ReentrancyGuard`, `Math`), [forge-std](https://github.com/foundry-rs/forge-std), [Foundry](https://getfoundry.sh).
 - [`@noble/curves`](https://github.com/paulmillr/noble-curves) (RFC 9380 hash-to-curve), [viem](https://viem.sh), [wagmi](https://wagmi.sh), [TanStack Query](https://tanstack.com/query), [React](https://react.dev), [React Router](https://reactrouter.com), [Vite](https://vite.dev), [Tailwind CSS](https://tailwindcss.com), [Vitest](https://vitest.dev), [tsx](https://tsx.is).
 - [RFC 9380](https://www.rfc-editor.org/rfc/rfc9380) Hashing to Elliptic Curves; [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) ML-DSA.

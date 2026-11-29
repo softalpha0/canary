@@ -26,6 +26,7 @@
     "dev:local-chain": "tsx dev/local-chain.ts",
     "dev:signer": "tsx dev/signer-proxy.ts",
     "e2e": "tsx e2e.ts",
+    "seal": "tsx seal.ts",
     "deploy:test-fresh": "tsx deploy-test.ts",
     "dev:record-demo": "tsx dev/record-demo.ts",
     "dev:narrate": "tsx dev/narrate-video.ts"
@@ -33,6 +34,7 @@
   "dependencies": {
     "@noble/curves": "2.4.0",
     "@qorechain/pqc": "0.2.3",
+    "@qorechain/qoreseal": "0.1.0",
     "@qorechain/qoresign": "0.2.0",
     "@qorechain/sdk": "0.14.0",
     "viem": "^2.58.4"

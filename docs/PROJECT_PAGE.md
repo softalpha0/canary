@@ -53,9 +53,9 @@ CoverPool #0 (real canary)   0xaFd25538E37dF8dC919e0c89D8EF48123295e608
 CoverPool #1 (test canary)   0x673061c7b9Cb30E6a690Ff40aF6712fe4FFE95E8
 ```
 
-**Kits used (should show Verified):** `@qorechain/sdk`, `@qorechain/pqc`, `@qorechain/qoresign`
+**Kits used (should show Verified):** `@qorechain/sdk`, `@qorechain/pqc`, `@qorechain/qoresign`, `@qorechain/qoreseal` (+ tick QoreX integrations → TypeScript if listed as in-browser signing)
 
-**Network features (should show Verified):** EVM window (incl. scoped), hybrid ML-DSA-87 transactions, PQC key registration with proof of possession
+**Network features (should show Verified):** EVM window (incl. scoped), hybrid ML-DSA-87 transactions, PQC key registration with proof of possession, QoreSeal and the encryption key registry
 
 **Declared by hand:** Solidity PQC signature check (`contracts/src/lib/PQAuth.sol` → `verify`), Solidity PQC key status (`PQAuth.ownerKey`)
 

@@ -161,3 +161,13 @@ MetaMask (buyer1 `0x8617…594c`) submits and pays; the QoreX account `0x85a4bca
 |---|---|---|
 | Deposit 0.1 QOR, receiver = QoreX account | `0xaa416851cf0130b9d3878c08fe4679d6c30922c15ffee61057e7b386ccb65155` | 10962496 |
 | **`requestWithdraw` signed by QoreX** (NonceUsed owner `0x85a4…`, nonce 0, REQUEST_WITHDRAW; WithdrawRequested #0) | `0x541115bc040c9d643a20f1342a33c746c50c0a335acbaa3a9054f5c1a0e1ee48` | 10962535 |
+
+### QoreSeal sealed policy notes (2026-11-29, D-016)
+
+| Step | Tx | Height / block |
+|---|---|---|
+| buyer1 `MsgRegisterKEMKey` (ML-KEM-1024, 1,568 bytes; `pnpm seal:register`) | `97B680B56D102BFB5240F87AE8CF89DC95DEC3F8F78C1F7AA3D132A0C0C8C741` | 10962743 |
+| lp1 `MsgRegisterKEMKey` | `B53C843B340B6B0929065659DCFE438CC2DD6CACF26FBF24311AD2D6526B7B23` | 10962751 |
+| buyer1 buys 0.1 QOR cover with a note sealed **in the browser** to its registered key; policy #0 `noteHash` = `0x563fd2181fe62acbaa05882a88ac4fd31eb86a9cdab75a1056e807c53a40b70b` | `0x5afd3c74690170ec1f131824ca413b347430db5c06d1427bb19bb771635e73f1` | |
+
+`pnpm seal:open --account buyer1 --envelope <from My cover>` decrypted the note with buyer1's key; the envelope's keccak256 equals the on-chain `noteHash`. Log: `spike-logs/qoreseal-register-2026-11-29.log`.

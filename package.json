@@ -17,6 +17,9 @@
     "demo:try-real": "pnpm --filter scripts demo:try-real",
     "pq:sign": "pnpm --filter scripts pq:sign",
     "deploy:testnet": "pnpm --filter scripts deploy:testnet",
-    "verify:bytecode": "pnpm --filter scripts verify:bytecode"
+    "verify:bytecode": "pnpm --filter scripts verify:bytecode",
+    "seal:register": "pnpm --filter scripts seal register",
+    "seal:status": "pnpm --filter scripts seal status",
+    "seal:open": "pnpm --filter scripts seal open"
   }
 }

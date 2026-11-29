@@ -1,0 +1,4 @@
+buyer1 qor1sctcz4y873z9anv3xn3azjrvd0c42k2vme7uuy: MsgRegisterKEMKey (ML-KEM-1024, 1568 bytes) tx 97B680B56D102BFB5240F87AE8CF89DC95DEC3F8F78C1F7AA3D132A0C0C8C741 height 10962743
+buyer1 qor1sctcz4y873z9anv3xn3azjrvd0c42k2vme7uuy: KEM key registered (mlkem1024, 1568 bytes, height 10962743), matches the key derived from .env
+lp1 qor1gxz8l449kqnrm8wene9c6xe5hdw3uatdqr0djr: MsgRegisterKEMKey (ML-KEM-1024, 1568 bytes) tx B53C843B340B6B0929065659DCFE438CC2DD6CACF26FBF24311AD2D6526B7B23 height 10962751
+lp1 qor1gxz8l449kqnrm8wene9c6xe5hdw3uatdqr0djr: KEM key registered (mlkem1024, 1568 bytes, height 10962751), matches the key derived from .env

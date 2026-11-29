@@ -47,7 +47,7 @@ Canary is a testnet demonstration, not insurance. This document matches the depl
 | T15 | Leaked demo secrets | `.env` is git-ignored (`.gitignore` before the first commit); scripts never print secrets; demo accounts hold only test QOR; the browser app never asks for a mnemonic or key. | Manual check before each push (`git diff --cached` for mnemonics and keys) |
 | T16 | Window abuse: a broad window lets a compromised wallet call anything | Users open windows scoped to Canary's three contracts (`pnpm window open-scoped`); the app's Setup page and top bar show the scope and flag a window with the wrong targets. | SPIKES S2 (non-target refused on testnet); window txs in `DEPLOYMENTS.md` |
 
-Not built: sealed policy notes with QoreSeal (P1). `noteHash` is stored but always `0x0` in this build (`test_buyCover_storesNoteHash`).
+**T14 Harvest now, decrypt later on policy notes:** notes are sealed with QoreSeal (ML-KEM-1024, FIPS 203) to the owner's key in the chain's KEM registry; only `keccak256(envelope)` is on-chain as `noteHash` (`test_buyCover_storesNoteHash`; app `seal.test.ts` round trip; testnet evidence in `DEPLOYMENTS.md`, D-016). The kit is pending external review before 1.0.
 
 ## Audit
 

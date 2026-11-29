@@ -95,3 +95,10 @@ Closes the residual risk in D-008 / D-013. The owner imported buyer1 into the Me
 - Owner's choice: add in-browser signing. **No contract code changes**: a fresh test registry + pool is deployed from the same audited source with `msgMode = 1` (bytecode checked against the build; `msgMode` is a constructor argument). The real canary pool keeps `MODE_RAW` (D-010).
 - **Confirmed end to end on 2026-11-29:** a QoreX-signed `requestWithdraw` from the live app, submitted by MetaMask, accepted on-chain (`DEPLOYMENTS.md`, tx `0x541115bc…ee48`). Also fixed on the way: the app now binds the EVM wallet to MetaMask by its EIP-6963 id, because QoreX also exposes `window.ethereum` and took over the generic connection when it connected.
 - App: each pool's `msgMode` is read from the contract. QoreX-mode pools offer "Sign with QoreX" (owner = the QoreX account, the EVM wallet only submits and pays gas: the design in plan 02, "QoreX holds the owner's PQ key, MetaMask submits"). The CLI stays available: `pq:sign --mode qorex` signs the same prefixed message.
+
+## D-016 — QoreSeal sealed policy notes (P1) · 2026-11-29
+
+- Owner's choice after reading the kit's API (`@qorechain/qoreseal` 0.1.0, ML-KEM-1024 / FIPS 203): build the P1 sealed notes. **No contract change**: `CoverPool.buyCover` already stores a `noteHash`.
+- Keys: each demo account derives its QoreSeal keys from its mnemonic (`deriveSealKeys`) and publishes the ML-KEM-1024 key in the chain's KEM registry (`pnpm seal:register`, `msg.pqc.registerKemKey`, hybrid-signed). buyer1 and lp1 registered.
+- Sealing happens **in the browser** with only public data: the app fetches the owner's registered key and seals the note in ML-KEM-only mode (purpose `canary-policy-note`). Only `keccak256(envelope)` goes on-chain. The envelope is kept in the browser and shown on My cover; the owner opens it with `pnpm seal:open` (key from `.env`).
+- Limits, as the kit itself states: pending external review before 1.0; the envelope isn't stored on-chain, only bound to the policy by its hash; QoreX doesn't expose QoreSeal decryption, so opening is CLI-only for now.
