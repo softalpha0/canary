@@ -55,7 +55,7 @@ CoverPool #1 (test canary)   0xcE4FB475980A67A01bd6138Bd9e469Bc9DfB5AE7
 
 **Kits used (should show Verified):** `@qorechain/sdk`, `@qorechain/pqc`, `@qorechain/qoresign`, `@qorechain/qoreseal` (+ tick QoreX integrations → TypeScript if listed as in-browser signing)
 
-**Network features (should show Verified):** EVM window (incl. scoped), hybrid ML-DSA-87 transactions, PQC key registration with proof of possession, QoreSeal and the encryption key registry. Don't tick "Test tokens fUSD, fETH, fBTC": Canary uses native QOR only (fUSD pools are a P2 idea in the plan).
+**Network features (should show Verified):** EVM window (incl. scoped), hybrid ML-DSA-87 transactions, PQC key registration with proof of possession, QoreSeal and the encryption key registry. ("Test tokens fUSD, fETH, fBTC" was detected automatically, not ticked; Canary itself uses native QOR only.)
 
 **Declared by hand:** Solidity PQC signature check (`contracts/src/lib/PQAuth.sol` → `verify`), Solidity PQC key status (`PQAuth.ownerKey`)
 

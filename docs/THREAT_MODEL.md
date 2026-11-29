@@ -59,6 +59,6 @@ QCAI Stage 1 (2026-11-28, 72/100) reported 6 findings and Stage 2 on the deploye
 - **A quantum attacker might not report.** Someone who breaks ECDSA could keep quiet and steal from exposed wallets instead. The bounty is an incentive, not a guarantee. Canary detects a break only if it is reported.
 - **Other ways ECDSA can fail** (a bad random number generator, side channels) don't trigger the canary; only solving the discrete log of this specific point does.
 - **One curve.** The canary covers secp256k1 only. Ed25519 and others would need their own canaries.
-- **Track B signing.** QoreX signing (Track A) wasn't proven, so ML-DSA signatures come from the Canary CLI with the owner's key in `.env` (DECISIONS D-001). Real users would need a wallet that signs raw digests.
+- **Signing paths.** On the QoreX-mode test pool, QoreX signs in the browser (`signArbitrary`, SPIKES S3 Track A, D-015). The real pool (RAW mode, deployed before that was proven) and the demo accounts use the Canary CLI with the owner's key in `.env` (Track B, D-001). Real users of a RAW-mode pool would need a wallet that signs raw digests.
 - **Testnet only.** The precompiles are inactive on mainnet today, so the contracts fail closed there.
 - **The QCAI audit is an AI-assisted review, not a professional audit.**
