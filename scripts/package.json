@@ -27,7 +27,8 @@
     "dev:signer": "tsx dev/signer-proxy.ts",
     "e2e": "tsx e2e.ts",
     "deploy:test-fresh": "tsx deploy-test.ts",
-    "dev:record-demo": "tsx dev/record-demo.ts"
+    "dev:record-demo": "tsx dev/record-demo.ts",
+    "dev:narrate": "tsx dev/narrate-video.ts"
   },
   "dependencies": {
     "@noble/curves": "2.4.0",
