@@ -27,7 +27,7 @@ export function Home() {
           </Link>
           {config.videoUrl && (
             <a href={config.videoUrl} target="_blank" rel="noreferrer" className="rounded-lg border border-line px-5 py-2.5 font-semibold hover:bg-white/5">
-              ▶ Watch the 3-minute demo
+              ▶ Watch the demo video
             </a>
           )}
           <a href={config.repoUrl} target="_blank" rel="noreferrer" className="rounded-lg border border-line px-5 py-2.5 font-semibold hover:bg-white/5">

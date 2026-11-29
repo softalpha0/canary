@@ -32,7 +32,8 @@ Solidity 0.8.24 + Foundry (107 tests, 7 invariants at 256 runs x depth 50, 100% 
 
 - Repository: `https://github.com/softalpha0/canary`
 - Demo (live app): `https://canary-ashen.vercel.app`
-- ☐ Demo video: _(after recording, 1 Dec)_
+- Demo video: `https://youtu.be/1gQ1WEMfLyo` (2:20, narrated, every step a real testnet tx)
+- Project page: `https://build.qorechain.io/p/canary-2`
 - Cover image: upload `docs/cover.png` (1200×675)
 
 **Testnet addresses (qor1…)**

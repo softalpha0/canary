@@ -33,5 +33,7 @@ Adapted from `plan/09_SUBMISSION.md` to the final app. Record on 1 Dec, after a 
 
 ## After recording
 
+Done 2026-11-29: recorded with `pnpm --filter scripts dev:record-demo` (Playwright, captions), narrated with `dev:narrate` (Windows TTS), uploaded unlisted: https://youtu.be/1gQ1WEMfLyo
+
 - Upload (YouTube unlisted or similar), then add the link to the README top line and to the project page.
 - Set `VITE_VIDEO_URL` in `app/.env.local` if the hosted app should show the "Watch the demo" button.

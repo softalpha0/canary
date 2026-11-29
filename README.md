@@ -6,7 +6,7 @@
 
 ![Canary cover](docs/cover.png)
 
-**Live app:** https://canary-ashen.vercel.app · ▶ **Demo video:** _link added after recording (M7)_ · **Run it locally:** [below](#run-it-locally)
+▶ **[Demo video (2:20)](https://youtu.be/1gQ1WEMfLyo)** · **Live app:** https://canary-ashen.vercel.app · **Project page:** https://build.qorechain.io/p/canary-2 · **Run it locally:** [below](#run-it-locally)
 
 ## What it does
 

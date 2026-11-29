@@ -19,7 +19,7 @@ export const config = {
   explorer: env("VITE_EXPLORER_URL", "https://explore.qore.network"),
   repoUrl: env("VITE_REPO_URL", "https://github.com/softalpha0/canary"),
   /** Set once the demo video is uploaded. */
-  videoUrl: env("VITE_VIDEO_URL", ""),
+  videoUrl: env("VITE_VIDEO_URL", "https://youtu.be/1gQ1WEMfLyo"),
   /** Polling interval for live state (plan 06 §Live updates: the page must turn red within 5 s). */
   pollMs: 5_000,
   precompiles: {
