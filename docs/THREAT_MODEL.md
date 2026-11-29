@@ -51,7 +51,7 @@ Not built: sealed policy notes with QoreSeal (P1). `noteHash` is stored but alwa
 
 ## Audit
 
-QCAI Stage 1 (2026-11-28) reported 6 findings; all were checked against the code and mapped to tests in `AUDIT.md`. No contract change was needed.
+QCAI Stage 1 (2026-11-28, 72/100) reported 6 findings and Stage 2 on the deployed code (2026-11-29, 85/100) reported 3; all were checked against the code and mapped to tests in `AUDIT.md`. No contract change was needed.
 
 ## Out of scope and known limits
 

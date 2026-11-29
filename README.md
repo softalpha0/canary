@@ -47,7 +47,7 @@ Signatures are produced with the **Canary CLI** (`pnpm pq:sign`, Track B: `@qore
 |---|---|---|---|
 | **Scoped EVM windows** | Every account sends EVM txs only inside a window scoped to Canary's three contracts; the app's Setup page and top bar show the scope and flag wrong targets | [`scripts/window.ts`](scripts/window.ts), [`app/src/pages/Setup.tsx`](app/src/pages/Setup.tsx) | Windows: lp1 `371A257D…697A`, buyer1 `F10972C3…9C90`, reporter `E2A31384…373C` ([DEPLOYMENTS](docs/DEPLOYMENTS.md)); a non-target refused on testnet ([SPIKES S2](docs/SPIKES.md)) |
 | **`pqcVerify`** | All withdrawals, claims and admin actions verify the owner's ML-DSA-87 signature on-chain; fails closed if the precompile is absent | [`contracts/src/lib/PQAuth.sol`](contracts/src/lib/PQAuth.sol) | PQ-signed claim [`0xe5798076…7739`](https://explore.qore.network/tx/0xe57980767fbcb19a22755561712d5db4584676be99c0c4b92f34441200117739) and withdrawals (table above) |
-| **Two-stage QCAI audit** | Stage 1 on the complete contracts, every finding triaged and pinned by a test; Stage 2 on the deployed code | [`docs/AUDIT.md`](docs/AUDIT.md) | [`docs/audit/2026-11-28-stage1.pdf`](docs/audit/2026-11-28-stage1.pdf) · Stage 2: _29 Nov_ |
+| **Two-stage QCAI audit** | Stage 1 on the complete contracts, Stage 2 on the deployed code; all 9 findings triaged against the code and pinned by tests | [`docs/AUDIT.md`](docs/AUDIT.md) | [Stage 1 PDF](docs/audit/2026-11-28-stage1.pdf) (72/100, 6 findings) · [Stage 2 PDF](docs/audit/2026-11-29-stage2.pdf) (85/100, 3 findings) |
 | **Foundry tests** | 107 tests incl. 7 invariants at 256 runs × depth 50; 100% line coverage on `src/` | [`contracts/test/`](contracts/test) | `cd contracts && forge test` · [coverage](docs/evidence/m1-coverage.txt) |
 | PQC key registration with proof | All four demo accounts register ML-DSA-87 with proof of possession; contracts require `possessionProven` | `scripts/accounts.ts`, `PQAuth.ownerKey` | Registration txs in [DEPLOYMENTS](docs/DEPLOYMENTS.md) |
 | Hybrid ML-DSA-87 transactions | Native-lane sends and window openings are hybrid-signed | `scripts/lib/qore.ts` | Funding txs `670D2794…D0FE`, `3E98D192…C617`, `2DCE72F7…0805` |
@@ -140,7 +140,7 @@ Demo accounts (testnet):
 ## Security
 
 - Threat model: [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md) (16 threats, each mitigation linked to a test).
-- QCAI audit: [`docs/AUDIT.md`](docs/AUDIT.md). Stage 1: 72/100, 6 findings, all checked against the code; none needed a contract change; each is pinned by a test.
+- QCAI audit: [`docs/AUDIT.md`](docs/AUDIT.md). Stage 1: 72/100, 6 findings; Stage 2 (deployed code): 85/100, 3 findings. All checked against the code; none needed a contract change; each is pinned by a test.
 - End-to-end on testnet (ALL PASS): real canary refuses a forged proof, test canary killed, ML-DSA-signed claim paid, replay reverts, bounty paid ([log](docs/spike-logs/m4-e2e.log)).
 - **Known limits:** parametric, not indemnity; a quantum attacker might not report; one curve (secp256k1); signing via the CLI, not yet a wallet; testnet only; the QCAI audit is AI-assisted, not a professional audit.
 
