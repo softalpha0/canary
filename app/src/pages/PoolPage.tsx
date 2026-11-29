@@ -51,7 +51,7 @@ export function PoolPage() {
       </div>
       {error && <Notice tone="bad">The testnet RPC didn't answer. Retrying every few seconds…</Notice>}
 
-      <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <Stat label="Total assets" value={fmtQor(st?.totalAssets)} />
         <Stat label="Active cover" value={fmtQor(st?.activeCover)} />
         <Stat label="Free capital" value={fmtQor(st?.freeAssets)} />
@@ -364,11 +364,19 @@ function CoverPanel({ pool, cfg, st }: { pool: PoolRef; cfg: PoolConfig; st: Poo
           hint={
             kem.data ? (
               "Encrypted in your browser with ML-KEM-1024 (FIPS 203) to the owner's key in QoreChain's KEM registry. Only its hash goes on-chain."
+            ) : !address ? (
+              "Connect your wallet. Notes are encrypted with ML-KEM-1024 to your key in QoreChain's KEM registry; only their hash goes on-chain."
             ) : kem.isLoading ? (
               "Checking the owner's QoreSeal key…"
             ) : (
               <>
-                The owner has no QoreSeal (ML-KEM-1024) key registered yet: <span className="font-mono">pnpm seal:register --account {demo ?? "<name>"}</span>
+                {demo ? (
+                  <>
+                    No QoreSeal (ML-KEM-1024) key registered for this account yet: <span className="font-mono">pnpm seal:register --account {demo}</span>
+                  </>
+                ) : (
+                  "This account has no QoreSeal (ML-KEM-1024) key in QoreChain's KEM registry, so notes are off. Cover works without one."
+                )}
               </>
             )
           }

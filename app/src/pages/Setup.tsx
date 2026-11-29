@@ -124,8 +124,8 @@ export function Setup() {
         >
           {trackB && (
             <Notice>
-              Optional for now: no QoreX signing encoding was proven on testnet, so Canary signs with the Canary CLI (Track B). QoreX is checked here so
-              the app can use it once that's settled.
+              Optional. On the test pool, QoreX can sign claims and withdrawals in the browser ("Sign with QoreX and send"). Without it, the Canary CLI
+              signs the same digest (Track B).
             </Notice>
           )}
           {!q.installed && <p>Install the QoreX desktop extension, unlock it, then reload this page.</p>}
