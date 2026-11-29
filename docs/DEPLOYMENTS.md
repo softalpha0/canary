@@ -152,3 +152,12 @@ Same audited source, `msgMode = 1` (QOREX) so QoreX `signArbitrary` signatures v
 | deployer deposit 8 QOR | | `0xaf7a8e4693ae95a988831c96e9550d298342f4600ff5d7e3b9691e86806f08ca` | 10957849 |
 
 Bytecode MATCH for both. The previous RAW test registry `0xF5d4…9289` / pool `0xd634…C3C0` are retired (listed under `previous`).
+
+### First QoreX-signed action, in the browser (2026-11-29, live app, owner's Chrome)
+
+MetaMask (buyer1 `0x8617…594c`) submits and pays; the QoreX account `0x85a4bca6755de003884f897a2e6ec7be9153be46` owns the shares and signs with its ML-DSA-87 key via QoreX `signArbitrary` ("Sign with QoreX and send"); the pool (msgMode QOREX) verifies it with `pqcVerify`.
+
+| Step | Tx | Block |
+|---|---|---|
+| Deposit 0.1 QOR, receiver = QoreX account | `0xaa416851cf0130b9d3878c08fe4679d6c30922c15ffee61057e7b386ccb65155` | 10962496 |
+| **`requestWithdraw` signed by QoreX** (NonceUsed owner `0x85a4…`, nonce 0, REQUEST_WITHDRAW; WithdrawRequested #0) | `0x541115bc040c9d643a20f1342a33c746c50c0a335acbaa3a9054f5c1a0e1ee48` | 10962535 |
