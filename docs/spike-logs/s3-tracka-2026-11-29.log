@@ -1,0 +1,23 @@
+SPIKE S3 Track A — QoreX signArbitrary → pqcVerify (2026-11-29, owner's Chrome + QoreX desktop extension)
+Page: scripts/spikes/browser/index.html served by spikes/browser/serve.ts (digest = keccak256("Canary spike S3 track A"))
+
+[S3A] qorex.native keys: isQoreX, capabilities, enable, getKey, signDirect, signAndBroadcast, signArbitrary, verifyArbitrary, signAmino, getOfflineSigner, getOfflineSignerOnlyDirect, getOfflineSignerAuto, getOfflineSignerOnlyAmino, experimentalSuggestChain, connectProof, executeTransfer, executeRequest, listAccounts
+[S3A] capabilities: ["listAccounts","connectProofPicksAccount","executeRequest","signAndBroadcast","signDirectAddsPqcLayer","signArbitrary"]
+[S3A] QoreX account qor1skjtefn4thsq8zz039azumk8h6g480jx3gfk0c = 0x85a4bca6755de003884f897a2e6ec7be9153be46
+[S3A] pqcKeyStatus = (registered=true, algo=1, pubkey=2592B, proven=true)
+[S3A] starting: 3 signing prompts will appear in QoreX
+[S3A] string 0x-hex (66 chars): returned {signatureType: "ml-dsa-87-hybrid", classical: {keyType: "secp256k1", publicKey: str(44), signature: str(88)}, pq: {algorithmId: 1, signature: str(6172)}, pub_key: {type: "tendermint/PubKeySecp256k1", value: str(44)}, signature: str(88)}
+      pq signature: form=base64, 4627 bytes
+      pqcVerify(key=registered, message=prefix ‖ data, 99B) → TRUE ✓
+      pqcVerify(key=registered, message=data only, 66B) → false
+      pqcVerify(key=registered, message=raw digest, 32B) → false
+      pqcVerify(key=registered, message=prefix ‖ base64(data), 121B) → false
+      pqcVerify(key=registered, message=prefix ‖ hex(data), 165B) → false
+[S3A] string hex no 0x (64): pq signature base64, 4627 bytes
+      pqcVerify(key=registered, message=prefix ‖ data, 97B) → TRUE ✓   (all other messages false)
+[S3A] Uint8Array raw 32 bytes: pq signature base64, 4627 bytes
+      pqcVerify(key=registered, message=prefix ‖ data, 65B) → TRUE ✓   (all other messages false)
+[S3A] RESULT [{"input":"string 0x-hex (66 chars)","sigForm":"base64","sigLen":4627,"key":"registered","message":"prefix ‖ data","ok":true},{"input":"string hex no 0x (64)","sigForm":"base64","sigLen":4627,"key":"registered","message":"prefix ‖ data","ok":true},{"input":"Uint8Array raw 32 bytes","sigForm":"base64","sigLen":4627,"key":"registered","message":"prefix ‖ data","ok":true}]
+
+prefix = utf8("qorechain-msg-v1|qorechain-diana|"). The first case is exactly PQAuth.message(d, MODE_QOREX):
+bytes.concat("qorechain-msg-v1|qorechain-diana|", lowercase "0x"+hex(d)).

@@ -49,7 +49,8 @@ export async function authorised(c: AuthorisedCall) {
   const nonce = (await publicClient.readContract({ address: c.pool, abi, functionName: "nonces", args: [c.owner] })) as bigint;
   const js = actionDigest({ chainId: BigInt(config.evmChainId), verifyingContract: c.pool, action: ACTIONS[c.action], owner: c.owner, nonce, deadline, paramsHash: ph });
   if (js !== digest) throw new Error(`JS digest ${js} != contract actionDigest ${digest}`);
-  const sig = await pqSignDigest(c.signer, digest);
+  const mode = Number(await publicClient.readContract({ address: c.pool, abi, functionName: "msgMode" }));
+  const sig = await pqSignDigest(c.signer, digest, mode);
   const res = await sendTx(c.submitter, c.pool, abi, c.functionName, c.args(deadline, sig));
   return { ...res, digest, nonce, sig };
 }

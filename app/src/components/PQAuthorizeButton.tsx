@@ -2,9 +2,10 @@
  * Every ML-DSA-authorised action goes through here (plan 06 §The PQ signing component):
  *  1. read nonces(owner); deadline = now + 10 min
  *  2. digest from the contract's actionDigest view; the JS builder must agree (lib/digest.ts)
- *  3. ML-DSA-87 signature, Track B: the user runs `pnpm pq:sign` and pastes the 4,627-byte signature
- *     (pools run msgMode RAW, DECISIONS D-001; QoreX signing is not proven, so there is no Track A path)
- *  4. pre-check with an eth_call to pqcVerify against the owner's registered key (no window, no gas)
+ *  3. ML-DSA-87 signature, per the pool's msgMode (read from the contract):
+ *     - QOREX (1): "Sign with QoreX" (signArbitrary on the digest as 0x-hex; proven in SPIKES S3 Track A, D-015)
+ *     - either mode: the Canary CLI, `pnpm pq:sign … [--mode qorex]`, pasted back (Track B)
+ *  4. pre-check with an eth_call to pqcVerify (message per msgMode) against the owner's key (no window, no gas)
  *  5. send through the EVM wallet with gas = estimate × 1.25; errors mapped to next steps
  */
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
@@ -12,11 +13,14 @@ import { encodeAbiParameters, keccak256, type Address, type Hex } from "viem";
 import { config } from "../config";
 import { coverPoolAbi } from "../generated/abis";
 import { useNow } from "../hooks/useChain";
+import { useQorex } from "../hooks/useQorex";
 import { useSendTx, type TxRequest } from "../hooks/useSendTx";
 import { publicClient, pqcVerifyCall, readKeyStatus } from "../lib/chain";
 import { ACTIONS, actionDigest, type ActionName } from "../lib/digest";
 import { explain } from "../lib/errors";
-import { fmtCountdown } from "../lib/format";
+import { fmtCountdown, shortAddr, toEvm } from "../lib/format";
+import { MODE_QOREX, pqMessage } from "../lib/pqmessage";
+import { signDigestWithQorex } from "../lib/qorex";
 import { parseSignature } from "../lib/sig";
 import { Button, Code, TxStatus } from "./ui";
 
@@ -46,6 +50,8 @@ interface Prepared {
   deadline: bigint;
   nonce: bigint;
   pubkey: Hex;
+  /** The pool's PQAuth message mode (0 RAW, 1 QOREX). */
+  mode: number;
 }
 
 interface OpenDialog {
@@ -101,13 +107,14 @@ export function PQAuthorizeButton({ pool, action, owner, params, build, label, d
       }
       const deadline = BigInt(Math.floor(Date.now() / 1000) + 600);
       const ph = keccak256(encodeAbiParameters(params.types as never, params.values as never));
-      const [digest, nonce] = await Promise.all([
+      const [digest, nonce, mode] = await Promise.all([
         publicClient.readContract({ address: pool, abi: coverPoolAbi, functionName: "actionDigest", args: [ACTIONS[action], owner, deadline, ph] }),
         publicClient.readContract({ address: pool, abi: coverPoolAbi, functionName: "nonces", args: [owner] }),
+        publicClient.readContract({ address: pool, abi: coverPoolAbi, functionName: "msgMode" }),
       ]);
       const js = actionDigest({ chainId: BigInt(config.evmChainId), verifyingContract: pool, action: ACTIONS[action], owner, nonce, deadline, paramsHash: ph });
       if (js !== digest) throw new Error(`Digest mismatch (contract ${digest}, app ${js}). Don't sign: reload the page and report this.`);
-      openDialog({ prep: { build, digest, deadline, nonce, pubkey: key.pubkey }, owner, action, onDone });
+      openDialog({ prep: { build, digest, deadline, nonce, pubkey: key.pubkey, mode: Number(mode) }, owner, action, onDone });
     } catch (e) {
       setPrepError(e instanceof Error && e.message.includes("ML-DSA-87") ? e.message : explain(e));
     } finally {
@@ -148,7 +155,12 @@ function SignModal({
   const left = prep.deadline - now;
   const ref = useRef<HTMLTextAreaElement>(null);
   const parsed = parseSignature(text);
-  const command = `pnpm pq:sign --owner ${owner} --digest ${prep.digest}`;
+  const qorexMode = prep.mode === MODE_QOREX;
+  const command = `pnpm pq:sign --owner ${owner} --digest ${prep.digest}${qorexMode ? " --mode qorex" : ""}`;
+  const q = useQorex();
+  const qorexOwner = q.qor1 ? toEvm(q.qor1) : undefined;
+  const qorexCanSign = qorexMode && !!qorexOwner && qorexOwner.toLowerCase() === owner.toLowerCase() && q.signArbitrary;
+  const [qxBusy, setQxBusy] = useState(false);
 
   useEffect(() => ref.current?.focus(), []);
   useEffect(() => {
@@ -157,18 +169,33 @@ function SignModal({
     return () => window.removeEventListener("keydown", onKey);
   }, [busy, onClose, state.status]);
 
-  async function verifyAndSend() {
-    if (!parsed.ok) return;
+  async function signWithQorex() {
+    setQxBusy(true);
+    setCheck(null);
+    try {
+      const sig = await signDigestWithQorex(config.cosmosChainId, q.qor1!, prep.digest);
+      setText(sig);
+      await verifyAndSend(sig);
+    } catch (e) {
+      setCheck({ ok: false, msg: e instanceof Error && /QoreX/.test(e.message) ? e.message : `QoreX didn't sign: ${explain(e)}` });
+    } finally {
+      setQxBusy(false);
+    }
+  }
+
+  async function verifyAndSend(sigHex?: Hex) {
+    const sig = sigHex ?? (parsed.ok ? parsed.hex : undefined);
+    if (!sig) return;
     setBusy(true);
     setCheck(null);
     try {
-      const valid = await pqcVerifyCall(prep.pubkey, parsed.hex, prep.digest);
+      const valid = await pqcVerifyCall(prep.pubkey, sig, pqMessage(prep.digest, prep.mode));
       if (!valid) {
         setCheck({ ok: false, msg: "Signature does not match the key registered for this account. Check --owner and --digest, then sign again." });
         return;
       }
       setCheck({ ok: true, msg: "pqcVerify: signature valid for the registered ML-DSA-87 key." });
-      await send(prep.build(prep.deadline, parsed.hex));
+      await send(prep.build(prep.deadline, sig));
     } catch (e) {
       setCheck({ ok: false, msg: explain(e) });
     } finally {
@@ -188,9 +215,35 @@ function SignModal({
           Your ECDSA wallet only pays the gas.
         </p>
 
+        {qorexMode && (
+          <div className="mt-4 rounded-xl border border-canary/30 bg-canary/[0.06] p-4">
+            <div className="font-semibold">Sign with QoreX</div>
+            <p className="mt-1 text-sm text-muted">
+              This pool verifies QoreX signatures. QoreX signs the digest with your ML-DSA-87 key, then the contract checks it with pqcVerify.
+            </p>
+            <div className="mt-3">
+              {!q.installed ? (
+                <p className="text-sm text-muted">QoreX extension not found in this browser. Use the Canary CLI below.</p>
+              ) : !q.qor1 ? (
+                <Button variant="secondary" disabled={q.connecting} onClick={() => void q.connect()}>
+                  {q.connecting ? "Connecting…" : "Connect QoreX"}
+                </Button>
+              ) : qorexCanSign ? (
+                <Button disabled={qxBusy || busy || left <= 0n || done} onClick={() => void signWithQorex()}>
+                  {qxBusy ? "Approve in QoreX…" : "Sign with QoreX and send"}
+                </Button>
+              ) : (
+                <p className="text-sm text-warn">
+                  QoreX is on {shortAddr(qorexOwner ?? "")}, but this action must be signed by {shortAddr(owner)}. Switch QoreX to that account, or use the CLI.
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+
         <ol className="mt-4 space-y-4 text-sm">
           <li>
-            <div className="mb-2 font-semibold">1. Sign with the Canary CLI (in the repo, with the owner's key in .env)</div>
+            <div className="mb-2 font-semibold">{qorexMode ? "Or 1" : "1"}. Sign with the Canary CLI (in the repo, with the owner's key in .env)</div>
             <Code>{command}</Code>
             <p className="mt-1 text-xs text-muted">
               Digest uses nonce {prep.nonce.toString()}. It expires in <span className="font-mono">{fmtCountdown(left)}</span>.
@@ -229,7 +282,7 @@ function SignModal({
 
         <div className="mt-6 flex flex-wrap gap-3">
           {!done && (
-            <Button disabled={!parsed.ok || busy || left <= 0n} onClick={() => void verifyAndSend()}>
+            <Button disabled={!parsed.ok || busy || qxBusy || left <= 0n} onClick={() => void verifyAndSend()}>
               {busy ? "Working…" : left <= 0n ? "Deadline passed: close and start again" : "3. Verify and send"}
             </Button>
           )}

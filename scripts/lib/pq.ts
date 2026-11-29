@@ -5,7 +5,7 @@
  */
 import { mldsa } from "@qorechain/pqc";
 import { deriveCanonicalPqKey } from "@qorechain/qoresign";
-import { bytesToHex, hexToBytes, parseAbi, type Address, type Hex } from "viem";
+import { bytesToHex, hexToBytes, parseAbi, toBytes, type Address, type Hex } from "viem";
 import { ACCOUNT_NAMES, config, mnemonicVar, type AccountName } from "../config.js";
 import { requireEnv } from "./env.js";
 import { publicClient } from "./evm.js";
@@ -35,10 +35,21 @@ export async function onchainPqKey(owner: Address): Promise<Hex> {
   return pubkey;
 }
 
-/** Sign a 32-byte digest as `name`. Verifies locally and via pqcVerify eth_call before returning. */
-export async function pqSignDigest(name: AccountName, digest: Hex): Promise<Hex> {
-  const d = hexToBytes(digest);
-  if (d.length !== 32) throw new Error("Digest must be exactly 32 bytes (0x + 64 hex chars).");
+/** PQAuth message modes (contracts/src/lib/PQAuth.sol). RAW: the 32 digest bytes. QOREX: what QoreX's signArbitrary
+ *  signs for the digest passed as a lowercase 0x-hex string (proven in SPIKES S3 Track A, D-015). */
+export const MODE_RAW = 0;
+export const MODE_QOREX = 1;
+export const QOREX_PREFIX = "qorechain-msg-v1|qorechain-diana|";
+export function pqMessage(digest: Hex, mode: number): Uint8Array {
+  if (mode === MODE_RAW) return hexToBytes(digest);
+  if (mode === MODE_QOREX) return toBytes(QOREX_PREFIX + digest.toLowerCase());
+  throw new Error(`Unknown msgMode ${mode}`);
+}
+
+/** Sign a 32-byte digest as `name` (in the pool's msgMode). Verifies locally and via pqcVerify eth_call before returning. */
+export async function pqSignDigest(name: AccountName, digest: Hex, mode = MODE_RAW): Promise<Hex> {
+  if (hexToBytes(digest).length !== 32) throw new Error("Digest must be exactly 32 bytes (0x + 64 hex chars).");
+  const d = pqMessage(digest, mode);
   const a = await loadAccount(name);
   const key = deriveCanonicalPqKey({ mnemonic: requireEnv(mnemonicVar(name)), address: a.cosmos });
   const sig = mldsa.sign(key.secretKey, d);
@@ -51,7 +62,7 @@ export async function pqSignDigest(name: AccountName, digest: Hex): Promise<Hex>
     address: config.precompiles.pqcVerify,
     abi: pqcAbi,
     functionName: "pqcVerify",
-    args: [onchain, bytesToHex(sig), digest],
+    args: [onchain, bytesToHex(sig), bytesToHex(d)],
   });
   if (!ok) throw new Error("pqcVerify returned false for this signature.");
   return bytesToHex(sig);

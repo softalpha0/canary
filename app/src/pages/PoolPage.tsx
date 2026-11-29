@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { zeroHash, type Address } from "viem";
 import { useAccount } from "wagmi";
@@ -9,8 +9,10 @@ import { coverPoolAbi } from "../generated/abis";
 import { useKeyStatus, useNow, usePoolConfig, usePoolState, usePosition, type PoolConfig, type PoolState } from "../hooks/useChain";
 import { useSendTx } from "../hooks/useSendTx";
 import { publicClient } from "../lib/chain";
-import { fmtBps, fmtCountdown, fmtDateTime, fmtDuration, fmtQor, parseQor } from "../lib/format";
+import { fmtBps, fmtCountdown, fmtDateTime, fmtDuration, fmtQor, parseQor, shortAddr, toEvm } from "../lib/format";
 import { requestStatus } from "../lib/policy";
+import { MODE_QOREX } from "../lib/pqmessage";
+import { useQorex } from "../hooks/useQorex";
 import { quotePremium } from "../lib/premium";
 import { StatusPulse } from "./Home";
 
@@ -19,6 +21,11 @@ export function PoolPage() {
   const pool = pools.find((p) => p.id === id);
   const { data: cfg } = usePoolConfig(pool);
   const { data: st, error } = usePoolState(pool);
+  const { address: evm } = useAccount();
+  const q = useQorex();
+  const qorexAddr = q.qor1 ? (toEvm(q.qor1) as Address) : undefined;
+  const [useQorexOwner, setUseQorexOwner] = useState(true);
+  const actingOwner = cfg?.msgMode === MODE_QOREX && qorexAddr && useQorexOwner ? qorexAddr : evm;
 
   if (!pool) {
     return (
@@ -66,22 +73,69 @@ export function PoolPage() {
 
       {cfg && st && (
         <div className="grid gap-6 lg:grid-cols-2">
-          <LpPanel pool={pool} cfg={cfg} st={st} />
-          <CoverPanel pool={pool} cfg={cfg} st={st} />
+          <OwnerCtx.Provider value={actingOwner}>
+            <div className="lg:col-span-2">
+              <ActAs cfg={cfg} evm={evm} qorex={qorexAddr} useQorexOwner={useQorexOwner} setUseQorexOwner={setUseQorexOwner} />
+            </div>
+            <LpPanel pool={pool} cfg={cfg} st={st} />
+            <CoverPanel pool={pool} cfg={cfg} st={st} />
+          </OwnerCtx.Provider>
         </div>
       )}
     </div>
   );
 }
 
+/**
+ * Whose shares / policies this page acts for. Normally the EVM wallet. On a QoreX-mode pool (msgMode 1, D-015) with
+ * QoreX connected, it can be the QoreX account: QoreX holds the post-quantum key and signs, the EVM wallet only
+ * submits and pays gas (plan 02: "QoreX holds the owner's PQ key, MetaMask submits").
+ */
+const OwnerCtx = createContext<Address | undefined>(undefined);
+
 function useOwner() {
-  const { address } = useAccount();
-  const key = useKeyStatus(address);
-  return { address, keyOk: key.data?.usable ?? false, keyKnown: !!key.data };
+  const { address: evm } = useAccount();
+  const owner = useContext(OwnerCtx) ?? evm;
+  const key = useKeyStatus(owner);
+  return { address: owner, evm, keyOk: key.data?.usable ?? false, keyKnown: !!key.data };
+}
+
+function ActAs({ cfg, evm, qorex, useQorexOwner, setUseQorexOwner }: { cfg: PoolConfig; evm?: Address; qorex?: Address; useQorexOwner: boolean; setUseQorexOwner: (v: boolean) => void }) {
+  const q = useQorex();
+  if (cfg.msgMode !== MODE_QOREX) return null;
+  const opt = (active: boolean) =>
+    `rounded-lg px-3 py-2 text-left text-sm transition ${active ? "bg-canary text-ink" : "border border-line hover:bg-white/5"}`;
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-canary/30 bg-canary/[0.06] p-4">
+      <div className="mr-auto max-w-xl">
+        <div className="font-semibold">⚛ This pool accepts QoreX signatures</div>
+        <p className="text-sm text-muted">
+          Act as your QoreX account: QoreX signs withdrawals and claims with its ML-DSA-87 key; your EVM wallet only submits and pays gas.
+        </p>
+      </div>
+      {!q.installed ? (
+        <span className="text-sm text-muted">QoreX not found in this browser</span>
+      ) : !qorex ? (
+        <Button variant="secondary" disabled={q.connecting} onClick={() => void q.connect()}>
+          {q.connecting ? "Connecting…" : "Connect QoreX"}
+        </Button>
+      ) : (
+        <div role="radiogroup" aria-label="Act as" className="flex flex-wrap gap-2">
+          <button role="radio" aria-checked={useQorexOwner} className={opt(useQorexOwner)} onClick={() => setUseQorexOwner(true)}>
+            QoreX <span className="font-mono">{shortAddr(qorex)}</span>
+          </button>
+          <button role="radio" aria-checked={!useQorexOwner} className={opt(!useQorexOwner)} onClick={() => setUseQorexOwner(false)} disabled={!evm}>
+            EVM wallet <span className="font-mono">{evm ? shortAddr(evm) : "—"}</span>
+          </button>
+        </div>
+      )}
+    </div>
+  );
 }
 
 function KeyWarning({ keyKnown, keyOk, address }: { keyKnown: boolean; keyOk: boolean; address?: Address }) {
-  if (!address) return <Notice>Connect your EVM wallet to use this panel.</Notice>;
+  const { address: evm } = useAccount();
+  if (!evm || !address) return <Notice>Connect your EVM wallet to use this panel.</Notice>;
   if (keyKnown && !keyOk)
     return (
       <Notice tone="warn">

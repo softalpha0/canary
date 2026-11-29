@@ -140,3 +140,15 @@ The video is recorded by Playwright driving the app (installed Chrome) with on-s
 | deployer deposit 8 QOR | | `0x7930250b6a46fef17dcb6d241f7c391965206206573083607e95833a57e85205` | 10937746 |
 
 Bytecode MATCH for both. The real pool `0xaFd25538…e608` is unchanged throughout.
+
+## QoreX-mode test pool (2026-11-29, `pnpm --filter scripts deploy:test-fresh --msg-mode 1`, log `spike-logs/m7-deploy-test-qorex.log`)
+
+Same audited source, `msgMode = 1` (QOREX) so QoreX `signArbitrary` signatures verify (SPIKES S3 Track A, D-015). `cast call … "msgMode()(uint8)"` → 1 (real pool `0xaFd2…e608` → 0).
+
+| Contract | Address | Tx | Block |
+|---|---|---|---|
+| CanaryRegistry (current) | `0xaa688b18c856f0ac8b9e89ad803eb47fc307316d` | `0x3d5e901bb0ffa19adb928d74b2b25653135cd6eabf1c8558ca121d4d70daa104` | 10957796 |
+| CoverPool #1 (test, QOREX mode) | `0x673061c7b9Cb30E6a690Ff40aF6712fe4FFE95E8` | `0x2a171fcd0faf672704834f7485abb498835fb0375be93282f627ccf0d866ffa9` | 10957798 |
+| deployer deposit 8 QOR | | `0xaf7a8e4693ae95a988831c96e9550d298342f4600ff5d7e3b9691e86806f08ca` | 10957849 |
+
+Bytecode MATCH for both. The previous RAW test registry `0xF5d4…9289` / pool `0xd634…C3C0` are retired (listed under `previous`).

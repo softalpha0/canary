@@ -7,16 +7,17 @@
  */
 import { parseArgs } from "node:util";
 import type { Address, Hex } from "viem";
-import { accountNameFor, pqSignDigest } from "./lib/pq.js";
+import { MODE_QOREX, MODE_RAW, accountNameFor, pqSignDigest } from "./lib/pq.js";
 
-const { values } = parseArgs({ options: { owner: { type: "string" }, digest: { type: "string" } } });
+const { values } = parseArgs({ options: { owner: { type: "string" }, digest: { type: "string" }, mode: { type: "string", default: "raw" } } });
 if (!values.owner || !values.digest) {
-  console.error("Usage: pnpm pq:sign --owner 0x<owner> --digest 0x<32-byte digest>");
+  console.error("Usage: pnpm pq:sign --owner 0x<owner> --digest 0x<32-byte digest> [--mode raw|qorex]");
   process.exit(1);
 }
 try {
   const name = await accountNameFor(values.owner as Address);
-  const sig = await pqSignDigest(name, values.digest as Hex);
+  const mode = values.mode === "qorex" ? MODE_QOREX : MODE_RAW;
+  const sig = await pqSignDigest(name, values.digest as Hex, mode);
   console.error(`Signed as ${name} (${values.owner}); verified locally and by pqcVerify. ${(sig.length - 2) / 2} bytes:`);
   console.log(sig);
 } catch (e) {

@@ -31,7 +31,11 @@ const canaries = [
   { addr: getAddress(testCanary.address), isTest: true, deadAt: 0n, reporter: zero, label: "TEST canary (demo key held by the team)", phrase: "", dst: "" },
 ] as const;
 const oldTest = d.poolInfo["1"]!;
-const cfg = Object.fromEntries(Object.entries(oldTest.config).map(([k, v]) => [k, k === "admin" ? v : k === "msgMode" ? Number(v) : BigInt(v)]));
+const modeArg = process.argv.indexOf("--msg-mode");
+const msgMode = modeArg > 0 ? Number(process.argv[modeArg + 1]) : Number(oldTest.config.msgMode ?? 0);
+if (msgMode !== 0 && msgMode !== 1) throw new Error("--msg-mode must be 0 (RAW) or 1 (QOREX)");
+const cfg = { ...Object.fromEntries(Object.entries(oldTest.config).map(([k, v]) => [k, k === "admin" ? v : k === "msgMode" ? Number(v) : BigInt(v)])), msgMode };
+console.log(`test pool msgMode = ${msgMode} (${msgMode === 1 ? "QOREX: QoreX signArbitrary" : "RAW: CLI"})`);
 
 async function deploy(file: string, args: unknown[]) {
   const art = artifact(file);
@@ -79,7 +83,7 @@ writeDeployment({
   registryTx: reg.hash,
   realPoolRegistry: d.realPoolRegistry ?? d.registry,
   pools: { ...d.pools, "1": pool.address },
-  poolInfo: { ...d.poolInfo, "1": { ...oldTest, address: pool.address, tx: pool.hash, block: pool.block.toString() } },
+  poolInfo: { ...d.poolInfo, "1": { ...oldTest, address: pool.address, tx: pool.hash, block: pool.block.toString(), config: { ...oldTest.config, msgMode } } },
   canaries: canaries.map((c, id) => ({ id, address: c.addr, isTest: c.isTest, label: c.label, msg: c.phrase, dst: c.dst })),
   previous: [
     ...(d.previous ?? []),

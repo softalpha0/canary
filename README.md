@@ -86,9 +86,9 @@ Details: [`docs/plan/02_ARCHITECTURE.md`](docs/plan/02_ARCHITECTURE.md). Threats
 
 | Contract | Address |
 |---|---|
-| CanaryRegistry | `0xF5d47af38EC663f20bF8aefa45399384643C9289` (current; the real pool reads the original `0x0400…6A6E`) |
+| CanaryRegistry | `0xaa688b18c856f0ac8b9e89ad803eb47fc307316d` (current; the real pool reads the original `0x0400…6A6E`) |
 | CoverPool #0 (real canary) | `0xaFd25538E37dF8dC919e0c89D8EF48123295e608` |
-| CoverPool #1 (test canary) | `0xd634CD25e61E34c05625352ADB71ac140DcEC3C0` (fresh; earlier test canaries were killed in the E2E run and the video) |
+| CoverPool #1 (test canary) | `0x673061c7b9Cb30E6a690Ff40aF6712fe4FFE95E8` (QoreX mode: claims and withdrawals can be signed in the browser with QoreX; earlier test canaries were killed in the E2E run and the video) |
 
 Setup in five steps (the app's `/setup` page checks each one live):
 

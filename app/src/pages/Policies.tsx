@@ -1,12 +1,13 @@
 import { Link } from "react-router-dom";
 import { useAccount } from "wagmi";
+import { useQorex } from "../hooks/useQorex";
 import { PQAuthorizeButton } from "../components/PQAuthorizeButton";
 import { Badge, Button, Card, Notice, TxStatus } from "../components/ui";
 import { isDeployed } from "../config";
 import { coverPoolAbi } from "../generated/abis";
 import { useMyPolicies, useNow, usePoolConfig, usePoolState, type MyPolicy } from "../hooks/useChain";
 import { useSendTx } from "../hooks/useSendTx";
-import { fmtCountdown, fmtDateTime, fmtQor } from "../lib/format";
+import { fmtCountdown, fmtDateTime, fmtQor, shortAddr, toEvm } from "../lib/format";
 import { POLICY_LABEL, policyStatus, type PolicyStatus } from "../lib/policy";
 
 const tone: Record<PolicyStatus, "ok" | "bad" | "warn" | "muted" | "canary"> = {
@@ -20,7 +21,14 @@ const tone: Record<PolicyStatus, "ok" | "bad" | "warn" | "muted" | "canary"> = {
 
 export function Policies() {
   const { address } = useAccount();
-  const { data, isLoading, error } = useMyPolicies(address);
+  // Policies owned by the EVM wallet, plus those owned by the connected QoreX account (QoreX-mode pools, D-015).
+  const q = useQorex();
+  const qorexAddr = q.qor1 ? (toEvm(q.qor1) as `0x${string}`) : undefined;
+  const mine = useMyPolicies(address);
+  const viaQorex = useMyPolicies(qorexAddr && qorexAddr.toLowerCase() !== address?.toLowerCase() ? qorexAddr : undefined);
+  const data = mine.data || viaQorex.data ? [...(mine.data ?? []), ...(viaQorex.data ?? [])] : undefined;
+  const isLoading = mine.isLoading;
+  const error = mine.error ?? viaQorex.error;
 
   if (!isDeployed || !address) {
     return (
@@ -70,7 +78,7 @@ function PolicyRow({ p }: { p: MyPolicy }) {
         <span className="font-mono text-lg">{fmtQor(p.coverAmount)}</span>
         {status && <Badge tone={tone[status]}>{POLICY_LABEL[status]}</Badge>}
         <span className="text-sm text-muted">
-          {p.pool.label} · policy #{p.id.toString()}
+          {p.pool.label} · policy #{p.id.toString()} · owner <span className="font-mono">{shortAddr(p.owner)}</span>
         </span>
       </div>
       <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-3">

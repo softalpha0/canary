@@ -139,7 +139,17 @@ Conclusions:
 4. Gas: a bare `pqcVerify` `eth_call` estimates at ~312k. **Superseded by S2:** inside a tx, key lookup + verify cost ~154k, and a full PQ-authorised call ~235k (see S2 findings, `DECISIONS.md` D-004).
 5. An inactive precompile returns success with **empty** data: confirms PQAuth must fail closed on short returndata.
 
-### Track A (QoreX `signArbitrary`) — **NOT SETTLED; skipped by owner (2026-11-22)**
+### Track A (QoreX `signArbitrary`) — **PASS (2026-11-29)**
+
+Re-run on the owner's Chrome with the QoreX desktop extension (log: `spike-logs/s3-tracka-2026-11-29.log`), account `qor1skjtefn4thsq8zz039azumk8h6g480jx3gfk0c` (= `0x85a4bca6755de003884f897a2e6ec7be9153be46`, key registered and proven):
+
+- `signArbitrary("qorechain-diana", bech32, data)` returns `{ signatureType: "ml-dsa-87-hybrid", classical: {…}, pq: { algorithmId: 1, signature: <base64> }, … }`. The ML-DSA-87 signature is `ret.pq.signature`, base64, **4,627 bytes**.
+- QoreX signs **`utf8("qorechain-msg-v1|qorechain-diana|") ‖ data`**: for a string `data` its UTF-8 bytes, for a `Uint8Array` the raw bytes. All three inputs verified with `pqcVerify` against the registered key (`eth_call`); every other candidate message returned false.
+- The first input, the digest as a lowercase `0x`-hex string (66 chars), is **exactly `PQAuth.message(d, MODE_QOREX)`** in the audited contract (`test_messageQoreX_isPrefixedLowercaseHex`). So pools deployed with `msgMode = MODE_QOREX` accept QoreX signatures with no code change. See `DECISIONS.md` D-015.
+
+Earlier attempt (kept for the record):
+
+#### 2026-11-22 — NOT SETTLED; skipped by owner
 
 What the owner's browser runs showed (spike page, QoreX desktop extension, account `qor1skjtefn4thsq8zz039azumk8h6g480jx3gfk0c`, whose key is registered and proven):
 

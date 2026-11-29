@@ -88,3 +88,9 @@ None changes behaviour the plan defines. They make failures explicit:
 ## D-014 — MetaMask on chain 9800 confirmed · 2026-11-28
 
 Closes the residual risk in D-008 / D-013. The owner imported buyer1 into the MetaMask extension, connected it to the live app (https://canary-ashen.vercel.app), saw Setup checks 1, 4 and 5 green, and sent a deposit of 0.1 QOR into the test pool from MetaMask: tx `0x531c0bb03dd720496e5277891f00f2b446996fc76508ee6e9d3abb05b3f529dc`, block 10927318, status success. MetaMask signs and sends EIP-1559 txs on chain 9800 inside a scoped window, and the app's gas and fee settings are accepted.
+
+## D-015 — QoreX signing (Track A) proven; a QoreX-mode test pool · 2026-11-29
+
+- SPIKE S3 Track A passed (SPIKES.md): QoreX `signArbitrary` signs `"qorechain-msg-v1|qorechain-diana|" ‖ data`, and with `data` = the digest as a lowercase `0x`-hex string that is exactly what `PQAuth` verifies in `MODE_QOREX` (already in the audited code, unit-tested).
+- Owner's choice: add in-browser signing. **No contract code changes**: a fresh test registry + pool is deployed from the same audited source with `msgMode = 1` (bytecode checked against the build; `msgMode` is a constructor argument). The real canary pool keeps `MODE_RAW` (D-010).
+- App: each pool's `msgMode` is read from the contract. QoreX-mode pools offer "Sign with QoreX" (owner = the QoreX account, the EVM wallet only submits and pays gas: the design in plan 02, "QoreX holds the owner's PQ key, MetaMask submits"). The CLI stays available: `pq:sign --mode qorex` signs the same prefixed message.
