@@ -16,7 +16,7 @@ import { hexToBigInt, type Address, type Hex } from "viem";
 import { config } from "../config.js";
 import { REPO_ROOT } from "../lib/env.js";
 import { publicClient, walletFor } from "../lib/evm.js";
-import { pqSignDigest } from "../lib/pq.js";
+import { MODE_QOREX, MODE_RAW, pqSignDigest } from "../lib/pq.js";
 import { loadAccount } from "../lib/qore.js";
 
 const { values } = parseArgs({ options: { url: { type: "string", default: "https://canary-ashen.vercel.app" }, rehearse: { type: "boolean" } } });
@@ -120,16 +120,21 @@ await sleep(5000);
 
 // 3 — buy cover on the test pool
 await nav("Test pool");
-await caption(page, "LPs deposit QOR and earn premiums. Buyers get cover. Every account has a registered ML-DSA-87 key.");
-await sleep(3000);
+await caption(page, "LPs deposit QOR and earn premiums. Buyers get cover. This test pool also accepts QoreX wallet signatures.");
+await sleep(4000);
 const cover = page.locator("section").filter({ hasText: "Buy cover" }).last();
 await cover.scrollIntoViewIfNeeded();
 await cover.locator("input").nth(0).fill("1");
 await cover.locator("input").nth(1).fill("30");
-await sleep(2000);
+const note = cover.locator("textarea");
+await note.scrollIntoViewIfNeeded();
+await page.waitForFunction(`!document.querySelector("textarea")?.disabled`, undefined, { timeout: 30_000 });
+await note.pressSequentially("Protects my cold wallet bc1q…7xk. If this pays out, move funds to the new PQ vault.", { delay: 18 });
+await caption(page, "A private note, sealed in the browser with QoreSeal (ML‑KEM‑1024). Only its hash goes on-chain.");
+await sleep(4500);
 await cover.getByRole("button", { name: "Buy cover" }).click();
 await cover.getByText("Done.").waitFor({ timeout: 90_000 });
-await caption(page, "Bought 1 QOR of cover for 30 minutes — a real transaction on QoreChain testnet.");
+await caption(page, "Bought 1 QOR of cover for 30 minutes, with a sealed note — a real transaction on QoreChain testnet.");
 await sleep(4000);
 
 const kill = values.rehearse ? Promise.resolve({ stdout: "" }) : run("pnpm demo:kill", { cwd: REPO_ROOT, maxBuffer: 1 << 20 });
@@ -161,6 +166,12 @@ await term(page, []);
 
 // 6 — PQ-signed claim
 await page.getByRole("link", { name: "Claim my cover" }).click();
+const sealed = page.getByText("Sealed note (QoreSeal").first();
+await sealed.waitFor({ timeout: 30_000 });
+await sealed.scrollIntoViewIfNeeded();
+await page.getByText("matches the on-chain hash").first().waitFor({ timeout: 30_000 });
+await caption(page, "My sealed note: the saved envelope matches the on-chain hash. Only my ML‑KEM key can open it.");
+await sleep(4500);
 await caption(page, "ECDSA is now broken, so Canary doesn't trust it. The claim needs my post-quantum signature.");
 await sleep(3000);
 await page.getByRole("button", { name: /^Claim / }).first().click();
@@ -168,10 +179,11 @@ const dialog = page.getByRole("dialog");
 await dialog.waitFor();
 const cmd = (await dialog.locator("code").innerText()).replace(/\s+/g, " ");
 const digest = cmd.match(/--digest (0x[0-9a-f]{64})/)![1] as Hex;
-await caption(page, "The app shows the exact command. The Canary CLI signs the digest with ML-DSA-87 (FIPS 204).");
+const mode = cmd.includes("--mode qorex") ? MODE_QOREX : MODE_RAW;
+await caption(page, "No QoreX in this browser, so the Canary CLI signs with ML-DSA-87, in QoreX's exact message format.");
 await term(page, [`PS canary> ${cmd}`]);
 await sleep(4000);
-const sig = await pqSignDigest("buyer1", digest);
+const sig = await pqSignDigest("buyer1", digest, mode);
 await term(page, [`PS canary> ${cmd}`, "Signed as buyer1; verified locally and by pqcVerify. 4627 bytes:", `${sig.slice(0, 96)}…`]);
 await sleep(2500);
 await dialog.locator("#pq-sig").fill(sig);

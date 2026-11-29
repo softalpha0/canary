@@ -6,15 +6,15 @@ export const deployment: Deployment | null = {
   "network": "QoreChain testnet",
   "cosmosChainId": "qorechain-diana",
   "evmChainId": 9800,
-  "deployedAt": "2026-11-29T07:53:02.981Z",
+  "deployedAt": "2026-11-29T10:14:51.198Z",
   "deployer": "0x39e8953E9cEA0A558f3Ee3C4dD8e3BF4C8F66515",
   "msgMode": 0,
   "deployBlock": "10915185",
-  "registry": "0xAa688B18c856F0ac8B9e89ad803eb47fc307316D",
-  "registryTx": "0x3d5e901bb0ffa19adb928d74b2b25653135cd6eabf1c8558ca121d4d70daa104",
+  "registry": "0x250669C6d28aEe7364671965cBd6fE7dB8AEf180",
+  "registryTx": "0x4d8d7494bbaeb6d13a5ca37ae45d75e85d5002e5be210917f38a9669d7120196",
   "pools": {
     "0": "0xaFd25538E37dF8dC919e0c89D8EF48123295e608",
-    "1": "0x673061c7b9Cb30E6a690Ff40aF6712fe4FFE95E8"
+    "1": "0xcE4FB475980A67A01bd6138Bd9e469Bc9DfB5AE7"
   },
   "poolInfo": {
     "0": {
@@ -39,11 +39,11 @@ export const deployment: Deployment | null = {
       }
     },
     "1": {
-      "address": "0x673061c7b9Cb30E6a690Ff40aF6712fe4FFE95E8",
+      "address": "0xcE4FB475980A67A01bd6138Bd9e469Bc9DfB5AE7",
       "canaryId": 1,
       "label": "Test canary pool",
-      "tx": "0x2a171fcd0faf672704834f7485abb498835fb0375be93282f627ccf0d866ffa9",
-      "block": "10957798",
+      "tx": "0x079153089db7172be474399b4942210ca2d285bc743a4a444fca96adadc1500d",
+      "block": "10963614",
       "config": {
         "admin": "0x39e8953E9cEA0A558f3Ee3C4dD8e3BF4C8F66515",
         "msgMode": 1,
@@ -103,6 +103,12 @@ export const deployment: Deployment | null = {
       "reason": "test canary killed in the E2E run",
       "registry": "0xF5d47af38EC663f20bF8aefa45399384643C9289",
       "testPool": "0xd634CD25e61E34c05625352ADB71ac140DcEC3C0"
+    },
+    {
+      "retiredAt": "2026-11-29T10:14:51.198Z",
+      "reason": "test canary killed in the E2E run",
+      "registry": "0xAa688B18c856F0ac8B9e89ad803eb47fc307316D",
+      "testPool": "0x673061c7b9Cb30E6a690Ff40aF6712fe4FFE95E8"
     }
   ]
 };

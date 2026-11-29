@@ -1,0 +1,8 @@
+test pool msgMode = 1 (QOREX: QoreX signArbitrary)
+unscoped deploy window: tx B39AD3FC8A5D76D3F3E151C061A568086D085C5A82A772A2D6CCD58E2280FE66 height 10963603
+CanaryRegistry  0x250669c6d28aee7364671965cbd6fe7db8aef180  tx 0x4d8d7494bbaeb6d13a5ca37ae45d75e85d5002e5be210917f38a9669d7120196  block 10963612  gas 982073/1227591
+CoverPool       0xce4fb475980a67a01bd6138bd9e469bc9dfb5ae7  tx 0x079153089db7172be474399b4942210ca2d285bc743a4a444fca96adadc1500d  block 10963614  gas 2868268/3585335
+bytecode CanaryRegistry  MATCH
+bytecode CoverPool #1    MATCH
+→ deployments/testnet.json updated (old registry + test pool kept under `previous`)
+deployer deposit 8 QOR → test pool 0xcE4FB475980A67A01bd6138Bd9e469Bc9DfB5AE7: tx 0xd582371dab797d24770f3996d5c81b4668b8440f0130321f99861fe0e06fc1f2 block 10963662 status success

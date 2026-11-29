@@ -48,9 +48,9 @@ reporter          qor1fww04y96ggj9desg6xx8333hr4262yvt5h6rg4
 **Contracts (EVM, chain 9800)**
 
 ```
-CanaryRegistry               0xaa688b18c856f0ac8b9e89ad803eb47fc307316d
+CanaryRegistry               0x250669c6d28aee7364671965cbd6fe7db8aef180
 CoverPool #0 (real canary)   0xaFd25538E37dF8dC919e0c89D8EF48123295e608
-CoverPool #1 (test canary)   0x673061c7b9Cb30E6a690Ff40aF6712fe4FFE95E8
+CoverPool #1 (test canary)   0xcE4FB475980A67A01bd6138Bd9e469Bc9DfB5AE7
 ```
 
 **Kits used (should show Verified):** `@qorechain/sdk`, `@qorechain/pqc`, `@qorechain/qoresign`, `@qorechain/qoreseal` (+ tick QoreX integrations → TypeScript if listed as in-browser signing)

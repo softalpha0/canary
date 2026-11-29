@@ -147,8 +147,8 @@ Same audited source, `msgMode = 1` (QOREX) so QoreX `signArbitrary` signatures v
 
 | Contract | Address | Tx | Block |
 |---|---|---|---|
-| CanaryRegistry (current) | `0xaa688b18c856f0ac8b9e89ad803eb47fc307316d` | `0x3d5e901bb0ffa19adb928d74b2b25653135cd6eabf1c8558ca121d4d70daa104` | 10957796 |
-| CoverPool #1 (test, QOREX mode) | `0x673061c7b9Cb30E6a690Ff40aF6712fe4FFE95E8` | `0x2a171fcd0faf672704834f7485abb498835fb0375be93282f627ccf0d866ffa9` | 10957798 |
+| CanaryRegistry (retired after the v2 video) | `0xaa688b18c856f0ac8b9e89ad803eb47fc307316d` | `0x3d5e901bb0ffa19adb928d74b2b25653135cd6eabf1c8558ca121d4d70daa104` | 10957796 |
+| CoverPool #1 (test, QOREX mode, retired) | `0x673061c7b9Cb30E6a690Ff40aF6712fe4FFE95E8` | `0x2a171fcd0faf672704834f7485abb498835fb0375be93282f627ccf0d866ffa9` | 10957798 |
 | deployer deposit 8 QOR | | `0xaf7a8e4693ae95a988831c96e9550d298342f4600ff5d7e3b9691e86806f08ca` | 10957849 |
 
 Bytecode MATCH for both. The previous RAW test registry `0xF5d4…9289` / pool `0xd634…C3C0` are retired (listed under `previous`).
@@ -171,3 +171,23 @@ MetaMask (buyer1 `0x8617…594c`) submits and pays; the QoreX account `0x85a4bca
 | buyer1 buys 0.1 QOR cover with a note sealed **in the browser** to its registered key; policy #0 `noteHash` = `0x563fd2181fe62acbaa05882a88ac4fd31eb86a9cdab75a1056e807c53a40b70b` | `0x5afd3c74690170ec1f131824ca413b347430db5c06d1427bb19bb771635e73f1` | |
 
 `pnpm seal:open --account buyer1 --envelope <from My cover>` decrypted the note with buyer1's key; the envelope's keccak256 equals the on-chain `noteHash`. Log: `spike-logs/qoreseal-register-2026-11-29.log`.
+
+### Demo video v2 (2026-11-29, `pnpm --filter scripts dev:record-demo`, live app)
+
+Recorded on the QoreX-mode test pool `0x6730…95E8`. Shows the sealed note at purchase and the claim signed in QoreX's message format (`pq:sign --mode qorex`).
+
+| Step | Tx |
+|---|---|
+| buyer1 buys 1 QOR cover for 30 min with a QoreSeal note (policy #2, `noteHash` `0x23a40814…5fb5d86`) | `0x8f75d356bac399ba8e40c2b37e363c184fde9a8b4f445bbefd73d4f440b343db` |
+| reporter kills the TEST canary (`pnpm demo:kill`); the app's banner turned red 5.7 s after the kill started | (see the `demo:kill` output in the video) |
+| buyer1 `claimPayout`, ML-DSA-87 signature in QOREX format, checked by `pqcVerify` | `0xf7092b5d6b06eb5d55305d7463158873b6ac80d184667751cd966bd674c8535f` |
+
+### Fresh QoreX-mode test pool after the v2 video (2026-11-29, `deploy:test-fresh --msg-mode 1`, log `spike-logs/m7-deploy-test-qorex-2.log`)
+
+| Contract | Address | Tx | Block |
+|---|---|---|---|
+| CanaryRegistry (current) | `0x250669c6d28aee7364671965cbd6fe7db8aef180` | `0x4d8d7494bbaeb6d13a5ca37ae45d75e85d5002e5be210917f38a9669d7120196` | 10963612 |
+| CoverPool #1 (test, QOREX mode) | `0xcE4FB475980A67A01bd6138Bd9e469Bc9DfB5AE7` | `0x079153089db7172be474399b4942210ca2d285bc743a4a444fca96adadc1500d` | 10963614 |
+| deployer deposit 8 QOR | | `0xd582371dab797d24770f3996d5c81b4668b8440f0130321f99861fe0e06fc1f2` | 10963662 |
+
+Bytecode MATCH for both. Scoped windows reopened for deployer, buyer1 and reporter on the new targets.
