@@ -5,6 +5,7 @@ import { WagmiProvider } from "wagmi";
 import { App } from "./App";
 import { SignDialogProvider } from "./components/PQAuthorizeButton";
 import { QorexProvider } from "./hooks/useQorex";
+import { preloadErrorClassifier } from "./lib/errors";
 import "./index.css";
 import { wagmiConfig } from "./wagmi";
 
@@ -23,3 +24,6 @@ createRoot(document.getElementById("root")!).render(
     </WagmiProvider>
   </StrictMode>,
 );
+
+// Fetch the QoreChain SDK in the background once the page is up (window status and error messages use it).
+setTimeout(() => void preloadErrorClassifier(), 1500);

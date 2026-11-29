@@ -42,7 +42,7 @@ function AdminPanel({ pool, me }: { pool: PoolRef; me: `0x${string}` }) {
     return (
       <Card title={pool.label}>
         <Notice>
-          Only the pool admin (<span className="font-mono">{cfg.admin}</span>) can use this panel.
+          Only the pool admin (<span className="font-mono break-all">{cfg.admin}</span>) can use this panel.
         </Notice>
       </Card>
     );

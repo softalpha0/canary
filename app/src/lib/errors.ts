@@ -3,8 +3,23 @@
  * Window refusals: classifyEvmWindowRejection (@qorechain/sdk) plus the out-of-scope text found in SPIKE S2
  * (the SDK classifies an out-of-scope refusal as "exhausted", so that text is matched first).
  */
-import { classifyEvmWindowRejection } from "@qorechain/sdk";
 import { BaseError, ContractFunctionRevertedError, UserRejectedRequestError } from "viem";
+
+type WindowRejection = "no-window" | "exhausted" | "invalid" | "no-pqc-key" | undefined;
+/** @qorechain/sdk classifyEvmWindowRejection once the SDK has loaded (preloadErrorClassifier, right after first paint). */
+let classify: ((x: unknown) => WindowRejection) | null = null;
+export function preloadErrorClassifier(): Promise<void> {
+  return import("@qorechain/sdk").then((m) => {
+    classify = m.classifyEvmWindowRejection;
+  });
+}
+/** Until then: the same refusals matched by their text. */
+function classifyText(t: string): WindowRejection {
+  if (/no (evm )?(authori[sz]ation )?window|window (is )?not (open|found)/i.test(t)) return "no-window";
+  if (/window exhausted|window (has )?expired/i.test(t)) return "exhausted";
+  if (/no (registered )?pqc key|pqc key (is )?not registered/i.test(t)) return "no-pqc-key";
+  return undefined;
+}
 
 export interface Failure {
   /** Custom error name decoded from the ABI, if any. */
@@ -91,7 +106,7 @@ export function describeFailure(f: Failure): string {
   if (/does not list .* as an allowed recipient/i.test(f.text)) {
     return "Your EVM window doesn't include Canary's contracts. Open a scoped window that lists them (Setup, step 5), then retry.";
   }
-  const w = classifyEvmWindowRejection(f.text);
+  const w = classify ? classify(f.text) : classifyText(f.text);
   if (w === "no-window") return "Your EVM window is closed. Open a scoped window (Setup, step 5), then retry.";
   if (w === "exhausted") return "Your EVM window has run out of transactions, value or blocks. Open a new scoped window (Setup, step 5), then retry.";
   if (w === "no-pqc-key") return byName.PQKeyNotRegistered!([]);

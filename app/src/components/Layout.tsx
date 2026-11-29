@@ -1,4 +1,5 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAccount, useConnect, useDisconnect, useSwitchChain } from "wagmi";
 import { canaryTargets, config, pools, qoreTestnet } from "../config";
 import { useCanaries, useNow, usePoolConfig, usePoolState, useWindow } from "../hooks/useChain";
@@ -30,37 +31,72 @@ const nav = [
 ] as const;
 
 function TopBar() {
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  useEffect(() => setOpen(false), [pathname]); // close the phone menu after navigating
+  const linkCls = ({ isActive }: { isActive: boolean }) =>
+    `rounded-lg px-3 py-1.5 text-sm transition ${isActive ? "bg-white/10 text-fg shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]" : "text-muted hover:bg-white/5 hover:text-fg"}`;
+  const chips = (
+    <>
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-xs text-muted">
+        <span className="h-1.5 w-1.5 rounded-full bg-ok" aria-hidden />
+        QoreChain Testnet
+      </span>
+      <WindowChip />
+      <QorexChip />
+    </>
+  );
   return (
     <header className="sticky top-0 z-40 border-b border-line/80 bg-bg/75 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
+      <div className="mx-auto flex max-w-6xl items-center gap-x-6 gap-y-3 px-4 py-3 md:flex-wrap">
         <NavLink to="/" className="flex items-center gap-2.5 text-xl font-bold tracking-tight text-fg">
           <CanaryMark className="h-8 w-8" />
           <span>
             Canary<span className="text-canary">.</span>
           </span>
         </NavLink>
-        <nav aria-label="Main" className="flex flex-wrap gap-1">
+        {/* tablet and up: inline nav + chips */}
+        <nav aria-label="Main" className="hidden flex-wrap gap-1 md:flex">
           {nav.map(([to, label]) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={to === "/"}
-              className={({ isActive }) => `rounded-lg px-3 py-1.5 text-sm transition ${isActive ? "bg-white/10 text-fg shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]" : "text-muted hover:bg-white/5 hover:text-fg"}`}
-            >
+            <NavLink key={to} to={to} end={to === "/"} className={linkCls}>
               {label}
             </NavLink>
           ))}
         </nav>
-        <div className="ml-auto flex flex-wrap items-center gap-2 text-sm">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-xs text-muted">
-            <span className="h-1.5 w-1.5 rounded-full bg-ok" aria-hidden />
-            QoreChain Testnet
-          </span>
-          <WindowChip />
-          <QorexChip />
+        <div className="ml-auto flex items-center gap-2 text-sm">
+          <div className="hidden flex-wrap items-center gap-2 md:flex">{chips}</div>
           <WalletButton />
+          {/* phones: menu button */}
+          <button
+            type="button"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-line text-fg md:hidden"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            onClick={() => setOpen((o) => !o)}
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>
+              {open ? (
+                <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              ) : (
+                <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              )}
+            </svg>
+          </button>
         </div>
       </div>
+      {open && (
+        <div id="mobile-menu" className="border-t border-line/80 px-4 pt-2 pb-4 md:hidden">
+          <nav aria-label="Main" className="grid gap-1">
+            {nav.map(([to, label]) => (
+              <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => `${linkCls({ isActive })} py-2.5 text-base`}>
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="mt-3 flex flex-wrap items-center gap-2">{chips}</div>
+        </div>
+      )}
     </header>
   );
 }
@@ -73,8 +109,14 @@ function WalletButton() {
   if (!isConnected) {
     const c = connectors[0];
     return (
-      <Button className="py-1.5 text-sm" disabled={!c || isPending} onClick={() => c && connect({ connector: c })}>
-        {c ? "Connect wallet" : "No EVM wallet"}
+      <Button className="py-1.5 text-sm whitespace-nowrap" disabled={!c || isPending} onClick={() => c && connect({ connector: c })}>
+        {c ? (
+          <>
+            Connect<span className="hidden sm:inline"> wallet</span>
+          </>
+        ) : (
+          "No EVM wallet"
+        )}
       </Button>
     );
   }

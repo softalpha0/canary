@@ -9,6 +9,8 @@ import { fmtQor, toEvm, toQor1 } from "../lib/format";
 
 type Tone = "ok" | "bad" | "warn" | "pending";
 
+const FAUCET_URL = "https://dashboard.qorechain.io/faucet";
+
 function Step({ n, title, tone, status, children }: { n: number; title: string; tone: Tone; status: string; children?: ReactNode }) {
   const icon = { ok: "✓", bad: "✗", warn: "!", pending: "…" }[tone];
   const badge = { ok: "ok", bad: "bad", warn: "warn", pending: "muted" } as const;
@@ -28,7 +30,7 @@ function Step({ n, title, tone, status, children }: { n: number; title: string; 
         </h2>
         <Badge tone={badge[tone]}>{status}</Badge>
       </div>
-      {children && <div className="mt-3 space-y-3 pl-11 text-sm">{children}</div>}
+      {children && <div className="mt-3 space-y-3 text-sm break-words sm:pl-11">{children}</div>}
     </li>
   );
 }
@@ -97,9 +99,18 @@ export function Setup() {
           )}
           {onChain && (
             <p className="text-muted">
-              <span className="font-mono">{address}</span> = <span className="font-mono">{qor1}</span>
+              <span className="font-mono break-all">{address}</span> = <span className="font-mono break-all">{qor1}</span>
               {demo && <> (demo account <b>{demo.name}</b>)</>}. Balance {fmtQor(bal.data)}.
             </p>
+          )}
+          {onChain && bal.data !== undefined && bal.data < 10n ** 17n * 5n && (
+            <Notice tone="warn">
+              This account has under 0.5 QOR, which isn't enough for gas, deposits or cover. Get free test QOR from the{" "}
+              <a className="font-semibold underline hover:text-fg" href={FAUCET_URL} target="_blank" rel="noreferrer">
+                QoreChain testnet faucet ↗
+              </a>{" "}
+              (100 QOR per day) and send it to <span className="font-mono">{qor1}</span>. It can take a few minutes to arrive.
+            </Notice>
           )}
         </Step>
 

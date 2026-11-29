@@ -1,5 +1,5 @@
-import { explorerAddressUrl, explorerTxUrl, qoreAddresses } from "@qorechain/sdk";
-import { formatEther, parseEther } from "viem";
+import { formatEther, getAddress, hexToBytes, parseEther, toHex } from "viem";
+import { bech32Decode, bech32Encode } from "./bech32";
 import { config } from "../config";
 
 export const fmtQor = (wei: bigint | undefined, digits = 4) =>
@@ -20,11 +20,14 @@ export function parseQor(s: string): bigint | undefined {
 export const shortAddr = (a: string) => (a.length > 14 ? `${a.slice(0, 8)}…${a.slice(-6)}` : a);
 export const shortHash = (h: string) => (h.length > 18 ? `${h.slice(0, 10)}…${h.slice(-8)}` : h);
 
-export const toQor1 = (evm: string) => qoreAddresses({ evm }).cosmos;
-export const toEvm = (qor1: string) => qoreAddresses({ cosmos: qor1 }).evm as `0x${string}`;
+/** 0x ↔ qor1: the same 20 bytes (eth_secp256k1 accounts). Local bech32, tested against the SDK. */
+export const toQor1 = (evm: string) => bech32Encode("qor", hexToBytes(evm as `0x${string}`));
+export const toEvm = (qor1: string) => getAddress(toHex(bech32Decode(qor1).bytes));
 
-export const txUrl = (hash: string) => explorerTxUrl({ explorerUrl: config.explorer }, hash);
-export const addrUrl = (addr: string) => explorerAddressUrl({ explorerUrl: config.explorer }, addr);
+/** Same URL shape as the SDK's explorerTxUrl / explorerAddressUrl. */
+const explorerBase = config.explorer.replace(/\/+$/, "");
+export const txUrl = (hash: string) => `${explorerBase}/tx/${hash}`;
+export const addrUrl = (addr: string) => `${explorerBase}/address/${addr}`;
 
 export const fmtDateTime = (unix: bigint | number) =>
   new Date(Number(unix) * 1000).toLocaleString(undefined, {

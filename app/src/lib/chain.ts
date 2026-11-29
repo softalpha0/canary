@@ -2,7 +2,6 @@
  * Chain reads: one viem public client for the app (no multicall: Multicall3 is not verified on chain 9800,
  * so reads are plain eth_calls). Precompile ABIs as used and proven in SPIKES S1–S3.
  */
-import { fetchEvmWindow, fetchPqcStatus } from "@qorechain/sdk";
 import { createPublicClient, http, parseAbi, type Address, type Hex } from "viem";
 import { config, qoreTestnet } from "../config";
 
@@ -42,11 +41,14 @@ export async function pqcVerifyCall(pubkey: Hex, signature: Hex, message: Hex): 
   });
 }
 
-/** EVM authorisation window over REST (@qorechain/sdk fetchEvmWindow; safe to poll, `found: false` if none). */
-export const readWindow = (qor1: string) => fetchEvmWindow({ rest: config.rest, address: qor1 });
+/** The QoreChain SDK, loaded on first use (its Cosmos dependencies are large; first paint doesn't need them). */
+export const loadSdk = () => import("@qorechain/sdk");
 
-/** Native-lane PQC status (@qorechain/sdk fetchPqcStatus), used as a second opinion on /setup. */
-export const readPqcStatus = (qor1: string) => fetchPqcStatus({ rest: config.rest, address: qor1 });
+/** EVM authorisation window over REST (@qorechain/sdk fetchEvmWindow; safe to poll, `found: false` if none). */
+export const readWindow = async (qor1: string) => (await loadSdk()).fetchEvmWindow({ rest: config.rest, address: qor1 });
+
+/** Native-lane PQC status (@qorechain/sdk fetchPqcStatus). */
+export const readPqcStatus = async (qor1: string) => (await loadSdk()).fetchPqcStatus({ rest: config.rest, address: qor1 });
 
 /** EIP-1559 fees with the network's floor of 0.1 uqor/gas (= 1e11 wei), same rule as scripts/lib/evm.ts. */
 export async function fees() {

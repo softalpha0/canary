@@ -4,8 +4,8 @@
  * (API checked against @noble/curves 2.4.0: secp256k1_hasher.hashToCurve(msg, { DST })).
  */
 import { secp256k1_hasher } from "@noble/curves/secp256k1.js";
-import { qoreAddresses } from "@qorechain/sdk";
-import { getAddress, keccak256, type Address, type Hex } from "viem";
+import { getAddress, hexToBytes, keccak256, type Address, type Hex } from "viem";
+import { bech32Encode } from "./bech32";
 
 export interface DerivedCanary {
   x: Hex;
@@ -20,5 +20,5 @@ export function deriveCanary(msg: string, dst: string): DerivedCanary {
   const x = p.x.toString(16).padStart(64, "0");
   const y = p.y.toString(16).padStart(64, "0");
   const address = getAddress(`0x${keccak256(`0x${x}${y}`).slice(-40)}`);
-  return { x: `0x${x}`, y: `0x${y}`, pubkey: `0x04${x}${y}`, address, qor: qoreAddresses({ evm: address }).cosmos };
+  return { x: `0x${x}`, y: `0x${y}`, pubkey: `0x04${x}${y}`, address, qor: bech32Encode("qor", hexToBytes(address)) };
 }
