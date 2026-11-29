@@ -1,6 +1,7 @@
 import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { Notice } from "./components/ui";
+import { Activity } from "./pages/Activity";
 import { Admin } from "./pages/Admin";
 import { CanaryPage } from "./pages/CanaryPage";
 import { Home } from "./pages/Home";
@@ -18,6 +19,7 @@ export function App() {
           <Route path="canary/:id" element={<CanaryPage />} />
           <Route path="pool/:id" element={<PoolPage />} />
           <Route path="policies" element={<Policies />} />
+          <Route path="activity" element={<Activity />} />
           <Route path="admin" element={<Admin />} />
           <Route
             path="*"

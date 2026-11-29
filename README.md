@@ -6,7 +6,7 @@
 
 ![Canary cover](docs/cover.png)
 
-▶ **[Demo video (2:20)](https://youtu.be/1gQ1WEMfLyo)** · **Live app:** https://canary-ashen.vercel.app · **Project page:** https://build.qorechain.io/p/canary-2 · **Run it locally:** [below](#run-it-locally)
+▶ **[Demo video (2:20)](https://youtu.be/1gQ1WEMfLyo)** · **Live app:** https://canary-ashen.vercel.app · **Project page:** https://build.qorechain.io/p/canary-2 · **[Submission checklist](docs/SUBMISSION_CHECKLIST.md)**
 
 ## What it does
 
@@ -126,7 +126,7 @@ Local click-through without testnet (PQC precompiles mocked on anvil): `anvil --
 
 ## Deployments
 
-All addresses, tx hashes and block numbers: [`docs/DEPLOYMENTS.md`](docs/DEPLOYMENTS.md). Spikes that settled every open question about the chain: [`docs/SPIKES.md`](docs/SPIKES.md).
+All addresses, tx hashes and block numbers: [`docs/DEPLOYMENTS.md`](docs/DEPLOYMENTS.md). Live, from the chain: the app's [activity feed](https://canary-ashen.vercel.app/activity) lists every deposit, cover purchase, ML-DSA-signed withdrawal and claim, and canary death. Spikes that settled every open question about the chain: [`docs/SPIKES.md`](docs/SPIKES.md).
 
 Demo accounts (testnet):
 

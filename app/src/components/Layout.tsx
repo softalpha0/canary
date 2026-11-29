@@ -34,6 +34,7 @@ const nav = [
   ["/pool/1", "Test pool"],
   ["/pool/0", "Real pool"],
   ["/policies", "My cover"],
+  ["/activity", "Activity"],
 ] as const;
 
 function TopBar() {
