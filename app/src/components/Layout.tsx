@@ -5,6 +5,7 @@ import { canaryTargets, config, pools, qoreTestnet } from "../config";
 import { useCanaries, useNow, usePoolConfig, usePoolState, useWindow } from "../hooks/useChain";
 import { useQorex } from "../hooks/useQorex";
 import { fmtCountdown, fmtDateTime, shortAddr, toQor1 } from "../lib/format";
+import { preferredConnector } from "../wagmi";
 import { CanaryMark } from "./CanaryArt";
 import { Button } from "./ui";
 
@@ -102,12 +103,12 @@ function TopBar() {
 }
 
 function WalletButton() {
-  const { address, chainId, isConnected } = useAccount();
+  const { address, chainId, isConnected, connector: current } = useAccount();
   const { connect, connectors, isPending } = useConnect();
   const { disconnect } = useDisconnect();
   const { switchChain } = useSwitchChain();
   if (!isConnected) {
-    const c = connectors[0];
+    const c = preferredConnector(connectors);
     return (
       <Button className="py-1.5 text-sm whitespace-nowrap" disabled={!c || isPending} onClick={() => c && connect({ connector: c })}>
         {c ? (
@@ -127,14 +128,31 @@ function WalletButton() {
       </Button>
     );
   }
+  // Connected through generic window.ethereum while MetaMask announced itself (EIP-6963): offer to rebind to MetaMask,
+  // so another extension (QoreX) taking window.ethereum can't swap the wallet underneath the app.
+  const preferred = preferredConnector(connectors);
+  if (current?.id === "injected" && preferred && preferred.id !== "injected") {
+    return (
+      <Button
+        variant="secondary"
+        className="py-1.5 text-xs whitespace-nowrap"
+        onClick={() => {
+          disconnect();
+          connect({ connector: preferred });
+        }}
+      >
+        Use {preferred.name}
+      </Button>
+    );
+  }
   return (
     <button
       className="rounded-full border border-line px-3 py-1 font-mono text-xs hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-white"
       title="Disconnect"
-      aria-label={`EVM account ${address}. Click to disconnect.`}
+      aria-label={`${current?.name ?? "EVM"} account ${address}. Click to disconnect.`}
       onClick={() => disconnect()}
     >
-      EVM {shortAddr(address!)}
+      <span className="font-sans">{current && current.id !== "injected" ? current.name : "EVM"}</span> {shortAddr(address!)}
     </button>
   );
 }

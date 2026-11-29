@@ -5,6 +5,7 @@ import { canaryTargets, config, isDeployed, qoreTestnet } from "../config";
 import { demoAccounts } from "../generated/accounts";
 import { useBalance, useKeyStatus, useWindow } from "../hooks/useChain";
 import { useQorex } from "../hooks/useQorex";
+import { preferredConnector } from "../wagmi";
 import { fmtQor, toEvm, toQor1 } from "../lib/format";
 
 type Tone = "ok" | "bad" | "warn" | "pending";
@@ -38,6 +39,7 @@ function Step({ n, title, tone, status, children }: { n: number; title: string; 
 export function Setup() {
   const { address, chainId, isConnected } = useAccount();
   const { connect, connectors } = useConnect();
+  const wallet = preferredConnector(connectors);
   const { switchChain } = useSwitchChain();
   const q = useQorex();
   const qor1 = address ? toQor1(address) : undefined;
@@ -86,8 +88,8 @@ export function Setup() {
           {!isConnected && (
             <>
               <p>Connect MetaMask (or another injected EVM wallet) with an eth_secp256k1 account, coin type 60.</p>
-              <Button disabled={!connectors[0]} onClick={() => connectors[0] && connect({ connector: connectors[0] })}>
-                {connectors[0] ? "Connect wallet" : "No EVM wallet found: install MetaMask"}
+              <Button disabled={!wallet} onClick={() => wallet && connect({ connector: wallet })}>
+                {wallet ? `Connect ${wallet.id === "injected" ? "wallet" : wallet.name}` : "No EVM wallet found: install MetaMask"}
               </Button>
             </>
           )}
