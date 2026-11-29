@@ -2,7 +2,7 @@
 
 The pre-judging checklist from `plan/09_SUBMISSION.md`, each item with where to check it. Status as of 2026-11-29.
 
-**Links:** [project page](https://build.qorechain.io/p/canary-2) · [demo video (2:20)](https://youtu.be/1gQ1WEMfLyo) · [live app](https://canary-ashen.vercel.app) · [repository](https://github.com/softalpha0/canary)
+**Links:** [project page](https://build.qorechain.io/p/canary-2) · [demo video (2:01)](https://youtu.be/_ZX57y_zcz4) · [live app](https://canary-ashen.vercel.app) · [repository](https://github.com/softalpha0/canary)
 
 | | Requirement | Evidence |
 |---|---|---|
@@ -11,7 +11,7 @@ The pre-judging checklist from `plan/09_SUBMISSION.md`, each item with where to 
 | ✅ | Commits made during the hackathon, spread over the days | `git log` (22, 23, 28, 29 Nov onwards; every AI-assisted commit has a `Co-Authored-By: Claude` trailer) |
 | ✅ | README per the outline | [`README.md`](../README.md) |
 | ✅ | Cover image, 16:9, ≥ 1200×675 | [`cover.png`](cover.png) (1200×675) |
-| ✅ | Demo video ≤ 3:00, linked on the project page and in the README | https://youtu.be/1gQ1WEMfLyo (2:20; every step a real testnet tx; how it was made: [`VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md)) |
+| ✅ | Demo video ≤ 3:00, linked on the project page and in the README | https://youtu.be/_ZX57y_zcz4 (2:01, v2 with QoreSeal notes and QoreX signing; every step a real testnet tx; how it was made: [`VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md)) |
 | ✅ | `qor1…` testnet addresses on the project page | the four demo accounts ([`DEPLOYMENTS.md`](DEPLOYMENTS.md)) |
 | ✅ | Kits Verified: `@qorechain/sdk`, `@qorechain/pqc`, `@qorechain/qoresign` (+ `@qorechain/qoreseal`) | project page: VERIFIED (press Check again after adding QoreSeal) |
 | ✅ | Network features Verified: EVM window (incl. scoped), hybrid ML-DSA-87 txs, PQC key registration with proof | project page: all three VERIFIED |

@@ -6,7 +6,7 @@
 
 ![Canary cover](docs/cover.png)
 
-▶ **[Demo video (2:20)](https://youtu.be/1gQ1WEMfLyo)** · **Live app:** https://canary-ashen.vercel.app · **Project page:** https://build.qorechain.io/p/canary-2 · **[Submission checklist](docs/SUBMISSION_CHECKLIST.md)**
+▶ **[Demo video (2:01)](https://youtu.be/_ZX57y_zcz4)** · **Live app:** https://canary-ashen.vercel.app · **Project page:** https://build.qorechain.io/p/canary-2 · **[Submission checklist](docs/SUBMISSION_CHECKLIST.md)**
 
 ## What it does
 

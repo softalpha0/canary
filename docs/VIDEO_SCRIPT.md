@@ -33,7 +33,7 @@ Adapted from `plan/09_SUBMISSION.md` to the final app. Record on 1 Dec, after a 
 
 ## After recording
 
-Done 2026-11-29: recorded with `pnpm --filter scripts dev:record-demo` (Playwright, captions), narrated with `dev:narrate` (Windows TTS), uploaded unlisted: https://youtu.be/1gQ1WEMfLyo
+Done 2026-11-29: recorded with `pnpm --filter scripts dev:record-demo` (Playwright, captions), narrated with `dev:narrate` (Windows TTS), uploaded unlisted: https://youtu.be/1gQ1WEMfLyo (v1, 2:20). Re-recorded the same day as v2 (2:01) with the QoreSeal sealed note at purchase, the note check on My cover and the claim signed in QoreX message format: https://youtu.be/_ZX57y_zcz4 (txs in `DEPLOYMENTS.md` → Demo video v2)
 
 - Upload (YouTube unlisted or similar), then add the link to the README top line and to the project page.
 - Set `VITE_VIDEO_URL` in `app/.env.local` if the hosted app should show the "Watch the demo" button.
