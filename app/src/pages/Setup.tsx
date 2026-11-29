@@ -13,7 +13,7 @@ function Step({ n, title, tone, status, children }: { n: number; title: string; 
   const icon = { ok: "✓", bad: "✗", warn: "!", pending: "…" }[tone];
   const badge = { ok: "ok", bad: "bad", warn: "warn", pending: "muted" } as const;
   return (
-    <li className="rounded-xl border border-line bg-panel p-5">
+    <li className="rounded-2xl border border-line bg-gradient-to-b from-white/[0.035] to-transparent p-6">
       <div className="flex flex-wrap items-center gap-3">
         <span
           aria-hidden
@@ -57,15 +57,26 @@ export function Setup() {
     !!w && w.allowedTargets.length > 0 && canaryTargets.every((t) => w.allowedTargets.some((a) => a.toLowerCase() === t.toLowerCase()));
   const winOk = !!w && w.found && w.live && (listsAll || !isDeployed);
   const targetsArg = canaryTargets.join(",");
+  const required = [onChain, !!key.data?.usable, winOk];
+  const ready = required.filter(Boolean).length;
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Set up your account</h1>
+        <h1 className="text-4xl font-extrabold tracking-tight">Set up your account</h1>
         <p className="mt-2 max-w-3xl text-muted">
           QoreChain admits an EVM transaction only from an account with a registered ML-DSA-87 key and an open EVM window. Canary also needs that key to
           authorise withdrawals and claims. Each check below is live.
         </p>
+        <div className="mt-6 max-w-xl" aria-label={`${ready} of 3 required checks ready`}>
+          <div className="mb-1.5 flex justify-between text-sm">
+            <span className={ready === 3 ? "font-semibold text-ok" : "text-muted"}>{ready === 3 ? "✓ Ready to use Canary" : "Required checks (1, 4 and 5)"}</span>
+            <span className="font-mono text-muted">{ready} / 3</span>
+          </div>
+          <div className="h-2 overflow-hidden rounded-full bg-white/[0.06]">
+            <div className={`h-full rounded-full transition-all ${ready === 3 ? "bg-ok" : "bg-canary"}`} style={{ width: `${(ready / 3) * 100}%` }} />
+          </div>
+        </div>
       </div>
 
       <ol className="space-y-4">

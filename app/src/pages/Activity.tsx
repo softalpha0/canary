@@ -8,7 +8,7 @@ export function Activity() {
   if (!isDeployed) {
     return (
       <div className="space-y-6">
-        <h1 className="text-3xl font-bold">Activity</h1>
+        <h1 className="text-4xl font-extrabold tracking-tight">Activity</h1>
         <Notice tone="warn">Canary's contracts aren't deployed yet.</Notice>
       </div>
     );
@@ -17,7 +17,7 @@ export function Activity() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Activity</h1>
+        <h1 className="text-4xl font-extrabold tracking-tight">Activity</h1>
         <p className="mt-2 max-w-3xl text-muted">
           Everything that happened in Canary's pools and registry on QoreChain testnet, read straight from the chain, newest first. Actions marked{" "}
           <Badge tone="canary">ML-DSA-87</Badge> were authorised by a post-quantum signature checked on-chain with <span className="font-mono">pqcVerify</span>.
@@ -33,7 +33,7 @@ export function Activity() {
       {data?.items.length === 0 && <Notice>No activity yet.</Notice>}
       <ol className="space-y-3">
         {data?.items.map((i) => (
-          <li key={i.key} className="rounded-xl border border-line bg-panel p-4">
+          <li key={i.key} className={`rounded-2xl border bg-gradient-to-b from-white/[0.035] to-transparent p-4 ${i.pq ? "border-canary/25" : i.tone === "bad" ? "border-bad/30" : "border-line"}`}>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               {i.pq && <Badge tone="canary">ML-DSA-87</Badge>}
               {i.tone === "bad" && <Badge tone="bad">DEAD</Badge>}

@@ -4,8 +4,10 @@ import { addrUrl, shortAddr, shortHash, txUrl } from "../lib/format";
 
 export function Card({ title, children, className = "" }: { title?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-xl border border-line bg-panel p-5 ${className}`}>
-      {title && <h2 className="mb-4 text-lg font-semibold">{title}</h2>}
+    <section
+      className={`rounded-2xl border border-line bg-gradient-to-b from-white/[0.035] to-white/[0.01] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] ${className}`}
+    >
+      {title && <h2 className="mb-5 text-lg font-semibold tracking-tight">{title}</h2>}
       {children}
     </section>
   );
@@ -14,14 +16,14 @@ export function Card({ title, children, className = "" }: { title?: ReactNode; c
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "danger" };
 export function Button({ variant = "primary", className = "", ...p }: BtnProps) {
   const styles = {
-    primary: "bg-canary text-ink hover:bg-canary/90",
-    secondary: "border border-line bg-transparent text-fg hover:bg-white/5",
+    primary: "bg-canary text-ink shadow-[0_8px_24px_-10px_rgba(245,197,24,0.6)] hover:bg-[#ffd43a]",
+    secondary: "border border-line bg-white/[0.02] text-fg hover:border-white/20 hover:bg-white/5",
     danger: "bg-bad text-white hover:bg-bad/90",
   }[variant];
   return (
     <button
       {...p}
-      className={`rounded-lg px-4 py-2 font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${styles} ${className}`}
+      className={`rounded-xl px-4 py-2 font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${styles} ${className}`}
     />
   );
 }
@@ -69,9 +71,9 @@ export function TxLink({ hash }: { hash: string }) {
 
 export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return (
-    <div className="rounded-lg bg-black/20 p-3">
-      <div className="text-xs uppercase tracking-wide text-muted">{label}</div>
-      <div className="mt-1 font-mono text-lg">{value}</div>
+    <div className="rounded-xl border border-line/70 bg-gradient-to-b from-white/[0.04] to-transparent p-4">
+      <div className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted">{label}</div>
+      <div className="mt-1.5 font-mono text-xl text-fg">{value}</div>
       {hint && <div className="text-xs text-muted">{hint}</div>}
     </div>
   );

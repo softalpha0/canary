@@ -30,8 +30,9 @@ export function PoolPage() {
 
   return (
     <div className="space-y-6">
+      <div className="text-xs font-semibold uppercase tracking-[0.16em] text-canary">Cover pool · {pool.canaryId === 1 ? "test canary" : "real canary"}</div>
       <div className="flex flex-wrap items-center gap-4">
-        <h1 className="text-3xl font-bold">{pool.label}</h1>
+        <h1 className="text-4xl font-extrabold tracking-tight">{pool.label}</h1>
         {st && <StatusPulse dead={st.dead} />}
         {st?.paused && <span className="rounded-full bg-warn/15 px-3 py-1 text-sm font-semibold text-warn">New cover paused</span>}
         <Link to={`/canary/${pool.canaryId}`} className="text-sm text-muted underline hover:text-fg">
@@ -48,6 +49,20 @@ export function PoolPage() {
         <Stat label="Share price" value={st ? fmtQor(st.sharePrice * 1000n, 6) : "…"} hint="per 10²¹ shares (1 QOR at launch)" />
         <Stat label="Premium rate" value={st ? `${fmtBps(st.premiumRateBps)}/yr` : "…"} />
       </div>
+      {st && (
+        <div aria-label={`Utilisation ${fmtBps(st.utilisationBps)}`}>
+          <div className="mb-1.5 flex justify-between text-xs text-muted">
+            <span>Capital backing active cover</span>
+            <span className="font-mono">{fmtBps(st.utilisationBps)}</span>
+          </div>
+          <div className="h-2 overflow-hidden rounded-full bg-white/[0.06]">
+            <div
+              className={`h-full rounded-full ${st.dead ? "bg-bad" : "bg-gradient-to-r from-canary to-[#ffe27a]"}`}
+              style={{ width: `${Math.min(100, Math.max(st.utilisationBps > 0n ? 2 : 0, Number(st.utilisationBps) / 100))}%` }}
+            />
+          </div>
+        </div>
+      )}
 
       {cfg && st && (
         <div className="grid gap-6 lg:grid-cols-2">

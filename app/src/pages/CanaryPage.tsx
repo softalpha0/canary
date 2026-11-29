@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { CanaryArt } from "../components/CanaryArt";
 import { Addr, Badge, Button, Card, Code, Notice, Stat } from "../components/ui";
 import { pools } from "../config";
 import { useCanaries, usePoolConfig, usePoolState } from "../hooks/useChain";
@@ -25,10 +26,16 @@ export function CanaryPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-4">
-        <h1 className="text-3xl font-bold">{c.label}</h1>
-        <StatusPulse dead={c.dead} />
-        {c.isTest && <Badge tone="canary">TEST</Badge>}
+      <div className="flex flex-wrap items-center gap-6">
+        <CanaryArt dead={c.dead} className="h-28 w-auto" />
+        <div>
+          <div className="text-xs font-semibold uppercase tracking-[0.16em] text-canary">{c.isTest ? "Test canary · demo key" : "Real canary · nobody's key"}</div>
+          <div className="mt-1 flex flex-wrap items-center gap-3">
+            <h1 className="text-4xl font-extrabold tracking-tight">{c.label}</h1>
+            <StatusPulse dead={c.dead} />
+            {c.isTest && <Badge tone="canary">TEST</Badge>}
+          </div>
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

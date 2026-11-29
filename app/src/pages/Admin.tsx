@@ -13,7 +13,7 @@ export function Admin() {
   if (pools.length === 0 || !address) {
     return (
       <div className="space-y-6">
-        <h1 className="text-3xl font-bold">Admin</h1>
+        <h1 className="text-4xl font-extrabold tracking-tight">Admin</h1>
         <Notice tone={pools.length === 0 ? "warn" : "muted"}>
           {pools.length === 0 ? "Canary's contracts aren't deployed yet." : "Connect the admin's EVM wallet."}
         </Notice>
@@ -22,7 +22,7 @@ export function Admin() {
   }
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold">Admin</h1>
+      <h1 className="text-4xl font-extrabold tracking-tight">Admin</h1>
       <p className="text-muted">The admin can pause new cover and change the premium rate, nothing else. It can't touch LP funds or policies.</p>
       <div className="grid gap-6 lg:grid-cols-2">
         {pools.map((p) => (

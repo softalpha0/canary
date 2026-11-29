@@ -25,7 +25,7 @@ export function Policies() {
   if (!isDeployed || !address) {
     return (
       <div className="space-y-6">
-        <h1 className="text-3xl font-bold">My cover</h1>
+        <h1 className="text-4xl font-extrabold tracking-tight">My cover</h1>
         <Notice tone={isDeployed ? "muted" : "warn"}>
           {isDeployed ? "Connect your EVM wallet to see your cover." : "Canary's contracts aren't deployed yet."}
         </Notice>
@@ -35,7 +35,7 @@ export function Policies() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold">My cover</h1>
+      <h1 className="text-4xl font-extrabold tracking-tight">My cover</h1>
       {error && <Notice tone="bad">The testnet RPC didn't answer. Retrying every few seconds…</Notice>}
       {isLoading && <p className="text-muted">Loading policies…</p>}
       {data?.length === 0 && (
@@ -65,7 +65,7 @@ function PolicyRow({ p }: { p: MyPolicy }) {
   const status = cfg && st ? policyStatus(p, { dead: st.dead, deadAt: st.deadAt, claimWindow: cfg.claimWindow, settled: st.settled }, now) : undefined;
 
   return (
-    <li className="rounded-xl border border-line bg-panel p-5">
+    <li className="rounded-2xl border border-line bg-gradient-to-b from-white/[0.035] to-transparent p-6">
       <div className="flex flex-wrap items-center gap-3">
         <span className="font-mono text-lg">{fmtQor(p.coverAmount)}</span>
         {status && <Badge tone={tone[status]}>{POLICY_LABEL[status]}</Badge>}

@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #0e0f12;
-  --color-panel: #17191e;
-  --color-line: #2a2d35;
-  --color-fg: #e8e8ea;
-  --color-muted: #9a9ca3;
+  --color-bg: #0b0c10;
+  --color-panel: #15171d;
+  --color-line: #262a33;
+  --color-fg: #eceef2;
+  --color-muted: #9a9ea8;
   --color-ink: #111111;
   --color-canary: #f5c518;
   --color-ok: #3ecf6e;
@@ -19,9 +19,48 @@ html {
 }
 body {
   @apply bg-bg text-fg antialiased;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* soft canary glow top-right, green glow bottom-left, faint lattice (the cover's motif) */
+  background-image:
+    radial-gradient(900px 500px at 85% -10%, rgba(245, 197, 24, 0.09), transparent 60%),
+    radial-gradient(700px 500px at -10% 110%, rgba(62, 207, 110, 0.06), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M0 24 L24 0 L48 24 L24 48 Z' fill='none' stroke='%23ffffff' stroke-opacity='0.035'/%3E%3C/svg%3E");
+  background-attachment: fixed;
+}
+::selection {
+  background: rgba(245, 197, 24, 0.35);
 }
 :focus-visible {
   outline: 2px solid var(--color-canary);
   outline-offset: 2px;
+}
+.font-mono,
+code {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes canary-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(-1.5deg);
+  }
+}
+.canary-bob {
+  animation: canary-bob 3.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .canary-bob,
+  .animate-ping {
+    animation: none;
+  }
+}
+
+/* Gradient border glow for highlighted surfaces */
+.glow-ring {
+  box-shadow:
+    0 0 0 1px rgba(245, 197, 24, 0.25),
+    0 20px 60px -20px rgba(245, 197, 24, 0.25);
 }

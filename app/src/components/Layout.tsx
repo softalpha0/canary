@@ -4,6 +4,7 @@ import { canaryTargets, config, pools, qoreTestnet } from "../config";
 import { useCanaries, useNow, usePoolConfig, usePoolState, useWindow } from "../hooks/useChain";
 import { useQorex } from "../hooks/useQorex";
 import { fmtCountdown, fmtDateTime, shortAddr, toQor1 } from "../lib/format";
+import { CanaryMark } from "./CanaryArt";
 import { Button } from "./ui";
 
 export function Layout() {
@@ -11,19 +12,10 @@ export function Layout() {
     <div className="flex min-h-screen flex-col">
       <TopBar />
       <DeadBanners />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10">
         <Outlet />
       </main>
-      <footer className="border-t border-line px-4 py-6 text-center text-sm text-muted">
-        Testnet demonstration. Not insurance. No real funds. ·{" "}
-        <a className="underline hover:text-fg" href={config.repoUrl} target="_blank" rel="noreferrer">
-          Source
-        </a>{" "}
-        ·{" "}
-        <NavLink className="underline hover:text-fg" to="/admin">
-          Admin
-        </NavLink>
-      </footer>
+      <Footer />
     </div>
   );
 }
@@ -39,10 +31,13 @@ const nav = [
 
 function TopBar() {
   return (
-    <header className="border-b border-line bg-panel/80">
+    <header className="sticky top-0 z-40 border-b border-line/80 bg-bg/75 backdrop-blur-xl">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
-        <NavLink to="/" className="flex items-center gap-2 text-xl font-bold text-canary">
-          <span aria-hidden>🐤</span> Canary
+        <NavLink to="/" className="flex items-center gap-2.5 text-xl font-bold tracking-tight text-fg">
+          <CanaryMark className="h-8 w-8" />
+          <span>
+            Canary<span className="text-canary">.</span>
+          </span>
         </NavLink>
         <nav aria-label="Main" className="flex flex-wrap gap-1">
           {nav.map(([to, label]) => (
@@ -50,14 +45,17 @@ function TopBar() {
               key={to}
               to={to}
               end={to === "/"}
-              className={({ isActive }) => `rounded-md px-3 py-1.5 text-sm ${isActive ? "bg-white/10 text-fg" : "text-muted hover:text-fg"}`}
+              className={({ isActive }) => `rounded-lg px-3 py-1.5 text-sm transition ${isActive ? "bg-white/10 text-fg shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]" : "text-muted hover:bg-white/5 hover:text-fg"}`}
             >
               {label}
             </NavLink>
           ))}
         </nav>
         <div className="ml-auto flex flex-wrap items-center gap-2 text-sm">
-          <span className="rounded-full border border-line px-2.5 py-1 text-xs text-muted">QoreChain Testnet</span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-xs text-muted">
+            <span className="h-1.5 w-1.5 rounded-full bg-ok" aria-hidden />
+            QoreChain Testnet
+          </span>
           <WindowChip />
           <QorexChip />
           <WalletButton />
@@ -174,5 +172,49 @@ function DeadBanner({ canaryId, label, deadAt }: { canaryId: number; label: stri
         </NavLink>
       </div>
     </div>
+  );
+}
+
+function Footer() {
+  const links: [string, string][] = [
+    ["Demo video", config.videoUrl],
+    ["Source on GitHub", config.repoUrl],
+    ["Project page", "https://build.qorechain.io/p/canary-2"],
+    ["Audit report", `${config.repoUrl}/blob/HEAD/docs/AUDIT.md`],
+    ["Threat model", `${config.repoUrl}/blob/HEAD/docs/THREAT_MODEL.md`],
+  ];
+  return (
+    <footer className="mt-16 border-t border-line/80 bg-black/20">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div>
+          <div className="flex items-center gap-2.5 text-lg font-bold">
+            <CanaryMark className="h-7 w-7" />
+            <span>
+              Canary<span className="text-canary">.</span>
+            </span>
+          </div>
+          <p className="mt-3 max-w-sm text-sm text-muted">
+            A Q-Day tripwire with post-quantum payouts. Built for QoreChain's Build Before Q-Day hackathon. Testnet demonstration: not insurance, no real funds.
+          </p>
+        </div>
+        <nav aria-label="App" className="grid content-start gap-2 text-sm">
+          {nav.map(([to, label]) => (
+            <NavLink key={to} to={to} className="text-muted hover:text-fg">
+              {label}
+            </NavLink>
+          ))}
+          <NavLink to="/admin" className="text-muted hover:text-fg">
+            Admin
+          </NavLink>
+        </nav>
+        <nav aria-label="Project" className="grid content-start gap-2 text-sm">
+          {links.filter(([, href]) => href).map(([label, href]) => (
+            <a key={label} href={href} target="_blank" rel="noreferrer" className="text-muted hover:text-fg">
+              {label} ↗
+            </a>
+          ))}
+        </nav>
+      </div>
+    </footer>
   );
 }
