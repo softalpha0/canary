@@ -4,7 +4,7 @@ import { zeroHash } from "viem";
 import { useAccount } from "wagmi";
 import { Code } from "../components/ui";
 import { demoAccounts } from "../generated/accounts";
-import { loadNote, noteHashOf } from "../lib/seal";
+import { loadNote, noteHashOf, shortEnvelope } from "../lib/seal";
 import { useQorex } from "../hooks/useQorex";
 import { PQAuthorizeButton } from "../components/PQAuthorizeButton";
 import { Badge, Button, Card, Notice, TxStatus } from "../components/ui";
@@ -156,8 +156,8 @@ function SealedNote({ hash, owner }: { hash: `0x${string}`; owner: string }) {
           <p className={matches ? "text-ok" : matches === false ? "text-bad" : "text-muted"}>
             {matches ? "✓ The envelope saved in this browser matches the on-chain hash." : matches === false ? "✗ The saved envelope doesn't match the on-chain hash." : "Checking the saved envelope…"}
           </p>
-          <p className="text-muted">Only the owner can read it, with their key:</p>
-          <Code>{`pnpm seal:open --account ${name} --envelope ${text}`}</Code>
+          <p className="text-muted">Only the owner can read it, with their key (Copy copies the full {text.length.toLocaleString("en-US")}-character envelope):</p>
+          <Code display={`pnpm seal:open --account ${name} --envelope ${shortEnvelope(text)}`}>{`pnpm seal:open --account ${name} --envelope ${text}`}</Code>
         </div>
       ) : (
         <p className="mt-2 text-muted">The envelope was sealed in another browser; its holder can open it with <span className="font-mono">pnpm seal:open</span>.</p>
@@ -165,3 +165,4 @@ function SealedNote({ hash, owner }: { hash: `0x${string}`; owner: string }) {
     </div>
   );
 }
+

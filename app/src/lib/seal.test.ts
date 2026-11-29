@@ -1,7 +1,7 @@
 import { deriveSealKeys, envelopeFromText, open } from "@qorechain/qoreseal";
 import { keccak256 } from "viem";
 import { describe, expect, it } from "vitest";
-import { NOTE_PURPOSE, noteHashOf, sealNote } from "./seal";
+import { NOTE_PURPOSE, noteHashOf, sealNote, shortEnvelope } from "./seal";
 
 // A throwaway BIP-39 test mnemonic (not an account in this project).
 const MNEMONIC = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
@@ -29,5 +29,16 @@ describe("QoreSeal policy notes", () => {
     const other = deriveSealKeys({ mnemonic: MNEMONIC, index: 1 });
     const { text } = await sealNote(keys.mlkemPublicKey, "secret", "qorechain-diana");
     expect(() => open({ chainId: "qorechain-diana", purpose: NOTE_PURPOSE, envelope: envelopeFromText(text), keys: other })).toThrow();
+  });
+});
+
+describe("shortEnvelope", () => {
+  it("keeps short text and shortens long envelopes to head…tail", () => {
+    expect(shortEnvelope("qoreseal:abc")).toBe("qoreseal:abc");
+    const long = "qoreseal:" + "A".repeat(3000) + "Wn58ji0T";
+    const s = shortEnvelope(long);
+    expect(s.length).toBe(37);
+    expect(s.startsWith("qoreseal:AAAA")).toBe(true);
+    expect(s.endsWith("…AAAAWn58ji0T")).toBe(true);
   });
 });

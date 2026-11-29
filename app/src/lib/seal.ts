@@ -47,3 +47,8 @@ export const loadNote = (hash: string): string | null => {
     return null;
   }
 };
+
+/** "qoreseal:UVNF…Wn58ji0T": enough to recognise the envelope without a wall of ciphertext. */
+export function shortEnvelope(text: string): string {
+  return text.length <= 48 ? text : `${text.slice(0, 24)}…${text.slice(-12)}`;
+}

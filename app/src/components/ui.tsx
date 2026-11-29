@@ -127,10 +127,13 @@ export function Field({ label, hint, children }: { label: string; hint?: ReactNo
 export const inputCls =
   "w-full rounded-lg border border-line bg-black/30 px-3 py-2 font-mono text-fg placeholder:text-muted/60 focus-visible:outline-2 focus-visible:outline-canary";
 
-export function Code({ children }: { children: string }) {
+/** A copyable command. `display` shows a shortened form (e.g. a long envelope); Copy always copies the full text. */
+export function Code({ children, display }: { children: string; display?: string }) {
   return (
     <div className="flex items-start gap-2 rounded-lg bg-black/40 p-3">
-      <code className="flex-1 font-mono text-sm break-all">{children}</code>
+      <code className="flex-1 font-mono text-sm break-all" title={display ? children : undefined}>
+        {display ?? children}
+      </code>
       <CopyButton text={children} />
     </div>
   );
