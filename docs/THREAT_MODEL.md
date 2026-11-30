@@ -1,6 +1,6 @@
 # Threat model
 
-Canary is a testnet demonstration, not insurance. This document matches the deployed code (`contracts/src`, commit `3959f65`, deployed 2026-11-28; see `DEPLOYMENTS.md`). Every mitigation links to the test that pins it. Run them with `cd contracts && forge test` (107 tests, 7 invariants at 256 runs × depth 50).
+Canary is a testnet demonstration, not insurance. This document matches the deployed code (`contracts/src`, commit `3959f65`, deployed 2026-11-28; see `DEPLOYMENTS.md`). Every mitigation links to the test that pins it. Run them with `cd contracts && forge test` (113 tests, 7 invariants at 256 runs × depth 50).
 
 ## What we protect
 
