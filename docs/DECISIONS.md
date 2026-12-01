@@ -102,3 +102,8 @@ Closes the residual risk in D-008 / D-013. The owner imported buyer1 into the Me
 - Keys: each demo account derives its QoreSeal keys from its mnemonic (`deriveSealKeys`) and publishes the ML-KEM-1024 key in the chain's KEM registry (`pnpm seal:register`, `msg.pqc.registerKemKey`, hybrid-signed). buyer1 and lp1 registered.
 - Sealing happens **in the browser** with only public data: the app fetches the owner's registered key and seals the note in ML-KEM-only mode (purpose `canary-policy-note`). Only `keccak256(envelope)` goes on-chain. The envelope is kept in the browser and shown on My cover; the owner opens it with `pnpm seal:open` (key from `.env`).
 - Limits, as the kit itself states: pending external review before 1.0; the envelope isn't stored on-chain, only bound to the policy by its hash; QoreX doesn't expose QoreSeal decryption, so opening is CLI-only for now.
+
+## D-017 — `main` is the default branch · 2026-12-01
+
+- The owner asked for a `main` branch as the repository default. `main` was created from `165ccce` (identical to the work branch), and the owner switched the default in GitHub settings, since settings writes are not permitted from the agent's session.
+- From now on every commit lands on both `main` and `claude/canary-post-quantum-dapp-xixqjv`, which stay identical. History is unchanged (no rewrite).
